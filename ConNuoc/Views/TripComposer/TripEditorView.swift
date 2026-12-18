@@ -270,7 +270,7 @@ struct TripEditorView: View {
 
     private var scheduleCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "calendar.badge.clock", title: "Lịch trình chuyến đi", tint: AppTheme.oceanBlue)
+            sectionHeader(chrome: .calendarClock, title: "Lịch trình chuyến đi")
 
             TextField("Tên chuyến câu (VD: Câu bè Vũng Rô sáng sớm)", text: $title)
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -291,10 +291,9 @@ struct TripEditorView: View {
             DatePicker("Thời gian về", selection: $endDate, in: startDate..., displayedComponents: [.date, .hourAndMinute])
                 .font(.system(size: 14, weight: .medium))
 
-            // Automatic Lunar + Con Nước Preview Badge
+            // Automatic Lunar + Con Nước Preview Badge (Live SMIL Meteocon Moon)
             HStack(spacing: 8) {
-                Image(systemName: plannedLunarDate.moonPhaseSymbol)
-                    .foregroundStyle(AppTheme.color(for: plannedTideCycle))
+                AnimatedMeteoconView(icon: plannedLunarDate.meteoconMoon, size: 28, liveAnimated: true)
                 Text("\(plannedLunarDate.fullVietnameseString) • \(plannedTideCycle.rawValue)")
                     .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -320,7 +319,7 @@ struct TripEditorView: View {
 
     private var locationAndGpsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "mappin.and.ellipse", title: "Địa điểm & Tọa độ GPS điểm câu", tint: AppTheme.primeGreenDeep)
+            sectionHeader(chrome: .mapPinned, title: "Địa điểm & Tọa độ GPS điểm câu")
 
             // Quick Region Switcher Chips (Vũng Rô, Đầm Môn, ...)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -427,11 +426,11 @@ struct TripEditorView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 5) {
+                    HStack(spacing: 6) {
                         if locationManager.isLocating {
-                            ProgressView().scaleEffect(0.75)
+                            BoardOrbitSpinner(size: 16, tint: .white)
                         } else {
-                            Image(systemName: "location.fill")
+                            ChromeIconView(icon: .navigation, size: 17, motion: .none)
                         }
                         Text("Lấy GPS hiện tại")
                     }
@@ -466,7 +465,7 @@ struct TripEditorView: View {
 
     private var catchPhotosCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(icon: "camera.fill", title: "Hình ảnh thành quả câu", tint: AppTheme.midAmber)
+            sectionHeader(chrome: .cameraPlus, title: "Hình ảnh thành quả câu")
 
             Text("Chụp ảnh cá trực tiếp hoặc chọn từ máy — ảnh được lưu riêng ngay trong ứng dụng.")
                 .font(.system(size: 12))
@@ -572,7 +571,7 @@ struct TripEditorView: View {
 
     private var catchDetailsAndNotesCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(icon: "fish.fill", title: "Kết quả câu & Mô tả chi tiết", tint: AppTheme.seaTeal)
+            sectionHeader(chrome: .fish, title: "Kết quả câu & Mô tả chi tiết")
 
             // Catch Count & Total Weight
             HStack(spacing: 12) {
@@ -706,11 +705,9 @@ struct TripEditorView: View {
         .bentoGlassCard(cornerRadius: 26, elevated: true)
     }
 
-    private func sectionHeader(icon: String, title: String, tint: Color) -> some View {
+    private func sectionHeader(chrome: ChromeIcon, title: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(tint)
+            ChromeIconView(icon: chrome, size: 22, motion: .sheen)
             Text(title)
                 .font(.system(size: 15.5, weight: .bold, design: .rounded))
                 .foregroundStyle(AppTheme.primaryInk(for: scheme))

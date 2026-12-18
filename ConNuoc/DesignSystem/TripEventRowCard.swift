@@ -16,15 +16,17 @@ struct TripEventRowCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Left circular icon or primary catch photo badge
+            // Left circular gleaming 3D Chrome icon badge
             ZStack {
                 Circle()
                     .fill(iconTint.opacity(0.14))
-                    .frame(width: 44, height: 44)
+                    .frame(width: 46, height: 46)
 
-                Image(systemName: trip.photos.isEmpty ? "fish.fill" : "camera.macro")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(iconTint)
+                ChromeIconView(
+                    icon: trip.photos.isEmpty ? .fishingRod : .camera,
+                    size: 26,
+                    motion: .sheen
+                )
             }
 
             // Middle: Title + Overlapping Catch Photo Thumbnails + Summary

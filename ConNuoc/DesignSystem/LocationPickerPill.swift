@@ -33,9 +33,7 @@ struct LocationPickerPill: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "location.fill")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(AppTheme.primeGreenDeep)
+                ChromeIconView(icon: .mapPin, size: 17, motion: .sheen)
 
                 Text(selectedLocation?.name ?? "Vũng Rô")
                     .font(.system(size: 13.5, weight: .semibold, design: .rounded))
@@ -45,8 +43,8 @@ struct LocationPickerPill: View {
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(AppTheme.secondaryInk(for: scheme))
             }
-            .padding(.horizontal, 13)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
             .liquidGlassCapsule(interactive: true)
         }
     }

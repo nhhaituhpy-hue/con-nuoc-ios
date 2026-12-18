@@ -76,9 +76,7 @@ struct TripHistoryView: View {
                     Spacer()
 
                     Button(action: onCreateTrip) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                        ChromeIconView(icon: .calendarPlus, size: 22, motion: .sheen)
                             .frame(width: 44, height: 44)
                             .liquidGlassCircle(interactive: true)
                     }
@@ -176,7 +174,7 @@ struct TripHistoryView: View {
     private var tripsTimelineContent: some View {
         if filteredTrips.isEmpty {
             emptyStateCard(
-                icon: "clock.arrow.circlepath",
+                icon: .history,
                 title: "Chưa có lịch sử chuyến câu",
                 subtitle: "Mỗi chuyến đi câu tại Vũng Rô, Đầm Môn kèm tọa độ GPS và hình ảnh sẽ được lưu vĩnh viễn tại đây."
             )
@@ -213,7 +211,7 @@ struct TripHistoryView: View {
     private var catchGalleryContent: some View {
         if allFilteredPhotos.isEmpty {
             emptyStateCard(
-                icon: "photo.on.rectangle.angled",
+                icon: .images,
                 title: "Chưa có ảnh thành quả nào",
                 subtitle: "Chụp ảnh cá ngay trong lúc ghi chuyến đi để tạo bộ sưu tập thành quả của riêng bạn."
             )
@@ -288,11 +286,9 @@ struct TripHistoryView: View {
         .bentoGlassCard(cornerRadius: 20, elevated: true)
     }
 
-    private func emptyStateCard(icon: String, title: String, subtitle: String) -> some View {
+    private func emptyStateCard(icon: ChromeIcon, title: String, subtitle: String) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 36))
-                .foregroundStyle(AppTheme.oceanBlue)
+            ChromeIconView(icon: icon, size: 48, motion: .float)
             Text(title)
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(AppTheme.primaryInk(for: scheme))

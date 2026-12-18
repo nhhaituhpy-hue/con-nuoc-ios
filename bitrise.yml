@@ -20,12 +20,12 @@ app:
 
 workflows:
   ios_fast_ipa:
-    summary: Fast unsigned iOS IPA build (ready for Sideloadly / AltStore / TrollStore).
-    description: Clones repository, builds unsigned Release ConNuoc.app for iOS devices with iOS 26+ Liquid Glass SDK, verifies Assets.car, and packages ConNuoc-unsigned.ipa.
+    summary: Fast unsigned Fishing iOS IPA build (ready for Sideloadly / AltStore / SideStore).
+    description: Clones repository, builds unsigned Release Fishing app for iOS devices with iOS 26+ Liquid Glass SDK, verifies Assets.car and bundled animated Meteocons SVGs, and packages Fishing-unsigned.ipa.
     steps:
       - git-clone@8: {}
       - script@1:
-          title: Build unsigned Release .app & package ConNuoc-unsigned.ipa
+          title: Build unsigned Release .app & package Fishing-unsigned.ipa
           inputs:
             - content: |-
                 #!/usr/bin/env bash
@@ -50,18 +50,22 @@ workflows:
                 test -d "$APP_PATH"
                 test -f "$APP_PATH/Assets.car"
                 test -f "$APP_PATH/Info.plist"
+                test -f "$APP_PATH/clear-day-fill.svg"
+                test -f "$APP_PATH/tide-high-fill.svg"
+                test -f "$APP_PATH/moon-full-fill.svg"
+                /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist"
 
                 mkdir -p build/ipa/Payload
                 cp -R "$APP_PATH" build/ipa/Payload/
-                (cd build/ipa && zip -qry "$BITRISE_DEPLOY_DIR/ConNuoc-unsigned.ipa" Payload)
-                ls -lh "$BITRISE_DEPLOY_DIR/ConNuoc-unsigned.ipa"
+                (cd build/ipa && zip -qry "$BITRISE_DEPLOY_DIR/Fishing-unsigned.ipa" Payload)
+                ls -lh "$BITRISE_DEPLOY_DIR/Fishing-unsigned.ipa"
       - deploy-to-bitrise-io@3:
           inputs:
             - is_compress: "true"
-            - zip_name: ConNuoc-unsigned-ipa
+            - zip_name: Fishing-unsigned-ipa
 
   build_simulator:
-    summary: Build ConNuoc for iOS Simulator.
+    summary: Build Fishing for iOS Simulator.
     steps:
       - git-clone@8: {}
       - script@1:

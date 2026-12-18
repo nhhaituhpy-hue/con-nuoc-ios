@@ -17,18 +17,18 @@ enum AppTab: Int, CaseIterable, Identifiable {
         }
     }
 
-    var icon: String {
+    var chromeIcon: ChromeIcon {
         switch self {
-        case .dashboard: return "gauge.with.dots.needle.67percent"
-        case .calendar: return "calendar"
-        case .spots: return "map.fill"
-        case .history: return "fish.fill"
+        case .dashboard: return .gauge
+        case .calendar: return .calendarDays
+        case .spots: return .map
+        case .history: return .fish
         }
     }
 }
 
 /// Dribbble high-contrast dark obsidian floating dock upgraded with iOS 26 Liquid Glass
-/// and an inverted white active pill that glides smoothly between tabs.
+/// and gleaming 3D `withicons-chrome` animated icons.
 struct FloatingGlassTabBar: View {
     @Binding var selectedTab: AppTab
     var onAddTrip: () -> Void
@@ -48,18 +48,23 @@ struct FloatingGlassTabBar: View {
                             }
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: tab.icon)
-                                    .font(.system(size: 15, weight: .semibold))
+                                ChromeIconView(
+                                    icon: tab.chromeIcon,
+                                    size: isSelected ? 21 : 20,
+                                    motion: isSelected ? .sheen : .none
+                                )
+                                .opacity(isSelected ? 1.0 : 0.82)
+
                                 if isSelected {
                                     Text(tab.title)
                                         .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                                        .foregroundStyle(AppTheme.obsidian)
                                         .lineLimit(1)
                                         .fixedSize()
                                 }
                             }
-                            .foregroundStyle(isSelected ? AppTheme.obsidian : Color.white.opacity(0.76))
-                            .padding(.horizontal, isSelected ? 14 : 13)
-                            .padding(.vertical, 11)
+                            .padding(.horizontal, isSelected ? 13 : 12)
+                            .padding(.vertical, 10)
                             .background {
                                 if isSelected {
                                     Capsule()
@@ -74,11 +79,9 @@ struct FloatingGlassTabBar: View {
                 .padding(6)
                 .liquidGlassCapsule(interactive: true, isDarkDock: true)
 
-                // Separate Floating Quick-Add Trip Glass Button
+                // Separate Floating Quick-Add Trip Glass Button with 3D Chrome Fishing Rod
                 Button(action: onAddTrip) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(.white)
+                    ChromeIconView(icon: .badgePlus, size: 25, motion: .pulse)
                         .frame(width: 52, height: 52)
                         .liquidGlassCircle(tint: AppTheme.primeGreenDeep, interactive: true)
                 }

@@ -175,9 +175,11 @@ struct TideSpectrumWaveCard: View {
                     HStack(spacing: 8) {
                         ForEach(forecast.extrema) { ex in
                             HStack(spacing: 5) {
-                                Image(systemName: ex.isHigh ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(ex.isHigh ? AppTheme.primeGreenDeep : AppTheme.coralRed)
+                                AnimatedMeteoconView(
+                                    icon: ex.isHigh ? .tideHigh : .tideLow,
+                                    size: 22,
+                                    liveAnimated: false
+                                )
                                 Text("\(ex.title) \(ex.timeString)")
                                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -186,7 +188,7 @@ struct TideSpectrumWaveCard: View {
                                     .foregroundStyle(AppTheme.secondaryInk(for: scheme))
                             }
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 5)
                             .background(
                                 Capsule().fill(AppTheme.subtleBentoSurface(for: scheme))
                             )

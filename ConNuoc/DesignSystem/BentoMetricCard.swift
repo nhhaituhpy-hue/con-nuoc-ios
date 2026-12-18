@@ -1,7 +1,12 @@
 import SwiftUI
 
-/// Dribbble-inspired 2x2 Bento KPI Card with large numeric metric, semantic delta pill,
-/// sub-caption, and horizontal coral-to-amber-to-green gradient progress bar.
+enum BentoIconKind: Sendable {
+    case chrome(ChromeIcon, ChromeIconMotion = .sheen)
+    case meteocon(MeteoconIcon, live: Bool = true)
+}
+
+/// Dribbble-inspired 2x2 Bento KPI Card upgraded with gleaming 3D `withicons-chrome`
+/// or real SMIL-animated `meteocons` weather/moon/tide icons.
 struct BentoMetricCard: View {
     @Environment(\.colorScheme) private var scheme
 
@@ -12,7 +17,7 @@ struct BentoMetricCard: View {
     let badgeDarkText: Bool
     let subtitle: String
     let progress: Double // 0.0 ... 1.0
-    let symbolName: String
+    let iconKind: BentoIconKind
     let symbolTint: Color
 
     init(
@@ -23,7 +28,7 @@ struct BentoMetricCard: View {
         badgeDarkText: Bool = false,
         subtitle: String,
         progress: Double,
-        symbolName: String,
+        iconKind: BentoIconKind,
         symbolTint: Color
     ) {
         self.title = title
@@ -33,13 +38,13 @@ struct BentoMetricCard: View {
         self.badgeDarkText = badgeDarkText
         self.subtitle = subtitle
         self.progress = max(0, min(1, progress))
-        self.symbolName = symbolName
+        self.iconKind = iconKind
         self.symbolTint = symbolTint
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Header row: Title + Icon
+            // Header row: Title + Animated Chrome / Meteocon Icon
             HStack(alignment: .center, spacing: 6) {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -49,13 +54,18 @@ struct BentoMetricCard: View {
 
                 Spacer(minLength: 4)
 
-                Image(systemName: symbolName)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(symbolTint)
-                    .frame(width: 28, height: 28)
-                    .background(
-                        Circle().fill(symbolTint.opacity(0.13))
-                    )
+                ZStack {
+                    Circle()
+                        .fill(symbolTint.opacity(0.14))
+                        .frame(width: 34, height: 34)
+
+                    switch iconKind {
+                    case .chrome(let chrome, let motion):
+                        ChromeIconView(icon: chrome, size: 22, motion: motion)
+                    case .meteocon(let mc, let live):
+                        AnimatedMeteoconView(icon: mc, size: 32, liveAnimated: live)
+                    }
+                }
             }
 
             // Big KPI Value + Pill Badge

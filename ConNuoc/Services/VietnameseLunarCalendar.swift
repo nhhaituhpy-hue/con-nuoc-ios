@@ -85,6 +85,10 @@ struct LunarDate: Equatable, Hashable, Sendable {
         }
     }
 
+    var meteoconMoon: MeteoconIcon {
+        MeteoconIcon.forLunarDay(day)
+    }
+
     /// Vietnamese folk fishing rule for traditional "ngày nước xấu / nước ròng" per lunar month.
     var isTraditionalBadTideDay: Bool {
         switch month {

@@ -78,9 +78,7 @@ struct SpotCoordinatePickerView: View {
                         Button {
                             useSatellite.toggle()
                         } label: {
-                            Image(systemName: useSatellite ? "globe.asia.australia.fill" : "map")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                            ChromeIconView(icon: useSatellite ? .globe : .map, size: 21, motion: .none)
                                 .frame(width: 40, height: 40)
                                 .liquidGlassCircle(interactive: true)
                         }
@@ -155,9 +153,9 @@ struct SpotCoordinatePickerView: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     if locationManager.isLocating {
-                                        ProgressView().scaleEffect(0.75)
+                                        BoardOrbitSpinner(size: 16, tint: AppTheme.oceanBlue)
                                     } else {
-                                        Image(systemName: "location.fill")
+                                        ChromeIconView(icon: .navigation, size: 17, motion: .none)
                                     }
                                     Text("GPS hiện tại")
                                 }

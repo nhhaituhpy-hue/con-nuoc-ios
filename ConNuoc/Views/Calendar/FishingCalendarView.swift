@@ -108,20 +108,24 @@ struct FishingCalendarView: View {
                                     if !showSearchBar { searchText = "" }
                                 }
                             } label: {
-                                Image(systemName: showSearchBar ? "xmark" : "magnifyingglass")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                                    .frame(width: 44, height: 44)
-                                    .liquidGlassCircle(interactive: true)
+                                Group {
+                                    if showSearchBar {
+                                        Image(systemName: "xmark")
+                                            .font(.system(size: 15, weight: .bold))
+                                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                    } else {
+                                        ChromeIconView(icon: .search, size: 20, motion: .none)
+                                    }
+                                }
+                                .frame(width: 44, height: 44)
+                                .liquidGlassCircle(interactive: true)
                             }
                             .buttonStyle(.plain)
 
                             Button {
                                 onCreateTripForDate(selectedDate)
                             } label: {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                ChromeIconView(icon: .calendarPlus, size: 21, motion: .sheen)
                                     .frame(width: 44, height: 44)
                                     .liquidGlassCircle(interactive: true)
                             }
@@ -237,14 +241,12 @@ struct FishingCalendarView: View {
         let f = selectedTideForecast
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                // Moon Phase Badge
+                // Live SMIL-Animated Meteocon Moon Phase Badge
                 ZStack {
                     Circle()
                         .fill(AppTheme.color(for: f.cycleCategory).opacity(0.15))
-                        .frame(width: 46, height: 46)
-                    Image(systemName: f.lunarDate.moonPhaseSymbol)
-                        .font(.system(size: 22))
-                        .foregroundStyle(AppTheme.color(for: f.cycleCategory))
+                        .frame(width: 50, height: 50)
+                    AnimatedMeteoconView(icon: f.lunarDate.meteoconMoon, size: 46, liveAnimated: true)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -278,16 +280,16 @@ struct FishingCalendarView: View {
                 }
             }
 
-            // Quick Peaks + Golden Window Strip
+            // Quick Peaks + Golden Window Strip (Meteocons Tide + Chrome Sparkles)
             HStack(spacing: 8) {
                 if let high = f.nextHighTide {
-                    compactChip(icon: "arrow.up", title: "Lớn \(high.timeString)", sub: String(format: "%.1fm", high.heightMeters), color: AppTheme.primeGreenDeep)
+                    compactChip(meteocon: .tideHigh, chrome: nil, title: "Lớn \(high.timeString)", sub: String(format: "%.1fm", high.heightMeters))
                 }
                 if let low = f.nextLowTide {
-                    compactChip(icon: "arrow.down", title: "Ròng \(low.timeString)", sub: String(format: "%.1fm", low.heightMeters), color: AppTheme.coralRed)
+                    compactChip(meteocon: .tideLow, chrome: nil, title: "Ròng \(low.timeString)", sub: String(format: "%.1fm", low.heightMeters))
                 }
                 if let golden = f.primaryGoldenWindow {
-                    compactChip(icon: "sparkles", title: "Giờ vàng", sub: golden.rangeString, color: AppTheme.midAmber)
+                    compactChip(meteocon: nil, chrome: .sparkles, title: "Giờ vàng", sub: golden.rangeString)
                 }
             }
         }
@@ -295,12 +297,14 @@ struct FishingCalendarView: View {
         .bentoGlassCard(cornerRadius: 24, elevated: true)
     }
 
-    private func compactChip(icon: String, title: String, sub: String, color: Color) -> some View {
+    private func compactChip(meteocon: MeteoconIcon?, chrome: ChromeIcon?, title: String, sub: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 9.5, weight: .bold))
-                    .foregroundStyle(color)
+                if let mc = meteocon {
+                    AnimatedMeteoconView(icon: mc, size: 18, liveAnimated: false)
+                } else if let ch = chrome {
+                    ChromeIconView(icon: ch, size: 15, motion: .none)
+                }
                 Text(title)
                     .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -325,10 +329,8 @@ struct FishingCalendarView: View {
             ZStack {
                 Circle()
                     .fill(AppTheme.primeGreen.opacity(0.15))
-                    .frame(width: 44, height: 44)
-                Image(systemName: "calendar.badge.plus")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(AppTheme.primeGreenDeep)
+                    .frame(width: 48, height: 48)
+                ChromeIconView(icon: .calendarPlus, size: 26, motion: .float)
             }
 
             VStack(alignment: .leading, spacing: 3) {

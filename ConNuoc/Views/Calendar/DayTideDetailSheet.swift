@@ -43,17 +43,15 @@ struct DayTideDetailSheet: View {
                                         .foregroundStyle(AppTheme.secondaryInk(for: scheme))
                                 }
                                 Spacer()
-                                Image(systemName: forecast.lunarDate.moonPhaseSymbol)
-                                    .font(.system(size: 30))
-                                    .foregroundStyle(AppTheme.color(for: forecast.cycleCategory))
+                                AnimatedMeteoconView(icon: forecast.lunarDate.meteoconMoon, size: 48, liveAnimated: true)
                             }
 
                             Divider().opacity(0.4)
 
-                            HStack(spacing: 12) {
-                                sunChip(icon: "sunrise.fill", label: "Bình minh", value: timeString(forecast.sunrise), tint: AppTheme.midAmber)
-                                sunChip(icon: "sunset.fill", label: "Hoàng hôn", value: timeString(forecast.sunset), tint: AppTheme.coralRed)
-                                sunChip(icon: "moon.stars.fill", label: "Độ sáng trăng", value: "\(Int(round(forecast.lunarDate.illuminationFraction * 100)))%", tint: AppTheme.oceanBlue)
+                            HStack(spacing: 10) {
+                                sunChip(meteocon: .sunrise, label: "Bình minh", value: timeString(forecast.sunrise))
+                                sunChip(meteocon: .sunset, label: "Hoàng hôn", value: timeString(forecast.sunset))
+                                sunChip(meteocon: forecast.lunarDate.meteoconMoon, label: "Sáng trăng", value: "\(Int(round(forecast.lunarDate.illuminationFraction * 100)))%")
                             }
                         }
                         .padding(16)
@@ -67,9 +65,8 @@ struct DayTideDetailSheet: View {
 
                         // Golden Fishing Windows
                         VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Image(systemName: "sparkles")
-                                    .foregroundStyle(AppTheme.primeGreenDeep)
+                            HStack(spacing: 8) {
+                                ChromeIconView(icon: .sparkles, size: 22, motion: .float)
                                 Text("Khung giờ vàng thả câu")
                                     .font(.system(size: 15.5, weight: .bold, design: .rounded))
                                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -106,9 +103,8 @@ struct DayTideDetailSheet: View {
 
                         // Local Guidance + Target Species for Vũng Rô / Đầm Môn
                         VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Image(systemName: "fish.fill")
-                                    .foregroundStyle(AppTheme.oceanBlue)
+                            HStack(spacing: 8) {
+                                ChromeIconView(icon: .fish, size: 22, motion: .wiggle)
                                 Text("Kinh nghiệm câu tại \(forecast.locationName)")
                                     .font(.system(size: 15.5, weight: .bold, design: .rounded))
                                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -186,23 +182,23 @@ struct DayTideDetailSheet: View {
         }
     }
 
-    private func sunChip(icon: String, label: String, value: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 11))
-                    .foregroundStyle(tint)
+    private func sunChip(meteocon: MeteoconIcon, label: String, value: String) -> some View {
+        HStack(spacing: 6) {
+            AnimatedMeteoconView(icon: meteocon, size: 26, liveAnimated: false)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(label)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                    .lineLimit(1)
+                Text(value)
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
             }
-            Text(value)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(AppTheme.primaryInk(for: scheme))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 9)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(AppTheme.subtleBentoSurface(for: scheme))

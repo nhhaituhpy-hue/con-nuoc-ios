@@ -236,27 +236,29 @@ struct MarineWeatherBundle: Codable, Sendable {
 struct WMOWeatherInfo: Sendable {
     let title: String
     let symbolName: String
+    let meteocon: MeteoconIcon
 
     static func from(code: Int, isNight: Bool) -> WMOWeatherInfo {
+        let icon = MeteoconIcon.forWMO(code: code, isNight: isNight)
         switch code {
         case 0:
-            return WMOWeatherInfo(title: isNight ? "Trời quang" : "Nắng đẹp", symbolName: isNight ? "moon.stars.fill" : "sun.max.fill")
+            return WMOWeatherInfo(title: isNight ? "Trời quang" : "Nắng đẹp", symbolName: isNight ? "moon.stars.fill" : "sun.max.fill", meteocon: icon)
         case 1, 2:
-            return WMOWeatherInfo(title: "Ít mây", symbolName: isNight ? "cloud.moon.fill" : "cloud.sun.fill")
+            return WMOWeatherInfo(title: "Ít mây", symbolName: isNight ? "cloud.moon.fill" : "cloud.sun.fill", meteocon: icon)
         case 3:
-            return WMOWeatherInfo(title: "Nhiều mây", symbolName: "cloud.fill")
+            return WMOWeatherInfo(title: "Nhiều mây", symbolName: "cloud.fill", meteocon: icon)
         case 45, 48:
-            return WMOWeatherInfo(title: "Sương mù nhẹ", symbolName: "cloud.fog.fill")
+            return WMOWeatherInfo(title: "Sương mù nhẹ", symbolName: "cloud.fog.fill", meteocon: icon)
         case 51, 53, 55:
-            return WMOWeatherInfo(title: "Mưa phùn", symbolName: "cloud.drizzle.fill")
+            return WMOWeatherInfo(title: "Mưa phùn", symbolName: "cloud.drizzle.fill", meteocon: icon)
         case 61, 63, 80, 81:
-            return WMOWeatherInfo(title: "Mưa rào", symbolName: "cloud.rain.fill")
+            return WMOWeatherInfo(title: "Mưa rào", symbolName: "cloud.rain.fill", meteocon: icon)
         case 65, 82:
-            return WMOWeatherInfo(title: "Mưa to", symbolName: "cloud.heavyrain.fill")
+            return WMOWeatherInfo(title: "Mưa to", symbolName: "cloud.heavyrain.fill", meteocon: icon)
         case 95, 96, 99:
-            return WMOWeatherInfo(title: "Mưa dông", symbolName: "cloud.bolt.rain.fill")
+            return WMOWeatherInfo(title: "Mưa dông", symbolName: "cloud.bolt.rain.fill", meteocon: icon)
         default:
-            return WMOWeatherInfo(title: "Có mây", symbolName: "cloud.sun.fill")
+            return WMOWeatherInfo(title: "Có mây", symbolName: "cloud.sun.fill", meteocon: icon)
         }
     }
 }

@@ -74,9 +74,12 @@ struct DashboardView: View {
                 // Header
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Con Nước")
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                        HStack(spacing: 8) {
+                            ChromeIconView(icon: .fishingRod, size: 32, motion: .float)
+                            Text("Fishing")
+                                .font(.system(size: 32, weight: .bold, design: .rounded))
+                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                        }
 
                         Text(todayHeaderSubtitle)
                             .font(.system(size: 12.5, weight: .medium))
@@ -98,11 +101,13 @@ struct DashboardView: View {
                             } label: {
                                 Group {
                                     if let loc = activeLocation, weatherService.isLoading(latitude: loc.latitude, longitude: loc.longitude) {
-                                        ProgressView().scaleEffect(0.75)
+                                        BoardOrbitSpinner(size: 18, tint: AppTheme.oceanBlue)
                                     } else {
-                                        Image(systemName: weatherService.isOfflineFallback ? "wifi.slash" : "arrow.clockwise")
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundStyle(weatherService.isOfflineFallback ? AppTheme.midAmber : AppTheme.primaryInk(for: scheme))
+                                        ChromeIconView(
+                                            icon: weatherService.isOfflineFallback ? .wifiOff : .refresh,
+                                            size: 18,
+                                            motion: .none
+                                        )
                                     }
                                 }
                                 .frame(width: 38, height: 38)
@@ -130,7 +135,7 @@ struct DashboardView: View {
                 ]
 
                 LazyVGrid(columns: gridColumns, spacing: 12) {
-                    // 1. Con Nước Hôm Nay
+                    // 1. Con Nước Hôm Nay (Live SMIL-Animated Meteocon Moon Phase)
                     let highPeakText = todayForecast.nextHighTide.map { "Đỉnh \($0.timeString)" } ?? todayForecast.currentFlowState.shortLabel
                     BentoMetricCard(
                         title: "Con nước ÂL",
@@ -140,14 +145,14 @@ struct DashboardView: View {
                         badgeDarkText: todayForecast.cycleCategory == .springStrong,
                         subtitle: "\(highPeakText) • \(String(format: "%.1fm", todayForecast.maxHeightMeters))",
                         progress: Double(todayForecast.fishingScore) / 100.0,
-                        symbolName: todayForecast.lunarDate.moonPhaseSymbol,
+                        iconKind: .meteocon(todayForecast.lunarDate.meteoconMoon, live: true),
                         symbolTint: AppTheme.color(for: todayForecast.cycleCategory)
                     )
 
-                    // 2. Thời tiết & Sóng biển
+                    // 2. Thời tiết & Sóng biển (Live SMIL-Animated Meteocon Weather)
                     weatherBentoCard
 
-                    // 3. Giờ vàng săn cá
+                    // 3. Giờ vàng săn cá (3D Withicons Chrome Sparkles)
                     let golden = todayForecast.primaryGoldenWindow
                     BentoMetricCard(
                         title: "Giờ vàng câu",
@@ -157,11 +162,11 @@ struct DashboardView: View {
                         badgeDarkText: true,
                         subtitle: golden?.rangeString ?? "Bình minh",
                         progress: Double(golden?.score ?? 82) / 100.0,
-                        symbolName: "sparkles",
+                        iconKind: .chrome(.sparkles, .float),
                         symbolTint: AppTheme.midAmber
                     )
 
-                    // 4. Thống kê nhật ký câu
+                    // 4. Thống kê nhật ký câu (3D Withicons Chrome Fish)
                     BentoMetricCard(
                         title: "Thành quả",
                         value: totalWeightKg > 0 ? String(format: "%.1fkg", totalWeightKg) : "\(trips.count)",
@@ -170,7 +175,7 @@ struct DashboardView: View {
                         badgeDarkText: false,
                         subtitle: "\(thisMonthTrips.count) chuyến tháng này • \(spots.count) điểm",
                         progress: min(1.0, max(0.15, Double(max(trips.count, 1)) / 10.0)),
-                        symbolName: "fish.fill",
+                        iconKind: .chrome(.fish, .wiggle),
                         symbolTint: AppTheme.seaTeal
                     )
                 }
@@ -224,7 +229,7 @@ struct DashboardView: View {
                 badgeDarkText: curr.safety == .ideal,
                 subtitle: "Gió \(curr.windCompass) \(Int(round(curr.windSpeedKmh)))km/h • \(waveText)",
                 progress: curr.safety.scoreMultiplier,
-                symbolName: curr.weatherInfo.symbolName,
+                iconKind: .meteocon(curr.weatherInfo.meteocon, live: true),
                 symbolTint: AppTheme.oceanBlue
             )
         } else {
@@ -236,7 +241,7 @@ struct DashboardView: View {
                 badgeDarkText: true,
                 subtitle: "Open-Meteo Marine",
                 progress: 0.5,
-                symbolName: "cloud.sun.fill",
+                iconKind: .meteocon(.partlyCloudyDay, live: true),
                 symbolTint: AppTheme.oceanBlue
             )
         }
@@ -280,10 +285,11 @@ struct DashboardView: View {
                                     .font(.system(size: 10, weight: .semibold, design: .rounded))
                                     .foregroundStyle(isToday ? AppTheme.primeGreen : AppTheme.color(for: cycle))
 
-                                Image(systemName: dayWeather?.weatherInfo.symbolName ?? "cloud.sun.fill")
-                                    .symbolRenderingMode(.multicolor)
-                                    .font(.system(size: 20))
-                                    .frame(height: 24)
+                                AnimatedMeteoconView(
+                                    icon: dayWeather?.weatherInfo.meteocon ?? .partlyCloudyDay,
+                                    size: 32,
+                                    liveAnimated: false
+                                )
 
                                 if let dw = dayWeather {
                                     Text("\(Int(round(dw.tempMaxC)))°/\(Int(round(dw.tempMinC)))°")
@@ -334,10 +340,8 @@ struct DashboardView: View {
 
     private var localGuidanceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: "water.waves")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.seaTeal)
+            HStack(spacing: 8) {
+                ChromeIconView(icon: .waves, size: 22, motion: .float)
                 Text("Gợi ý câu hôm nay • \(activeLocation?.name ?? "Vũng Rô")")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -352,10 +356,8 @@ struct DashboardView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7) {
                     ForEach(todayForecast.recommendedSpecies, id: \.self) { fish in
-                        HStack(spacing: 4) {
-                            Image(systemName: "fish.fill")
-                                .font(.system(size: 10))
-                                .foregroundStyle(AppTheme.primeGreenDeep)
+                        HStack(spacing: 5) {
+                            ChromeIconView(icon: .fish, size: 15, motion: .none)
                             Text(fish)
                                 .font(.system(size: 11.5, weight: .semibold, design: .rounded))
                                 .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -393,10 +395,8 @@ struct DashboardView: View {
                     ZStack {
                         Circle()
                             .fill(AppTheme.oceanBlue.opacity(0.14))
-                            .frame(width: 46, height: 46)
-                        Image(systemName: "camera.viewfinder")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(AppTheme.oceanBlue)
+                            .frame(width: 48, height: 48)
+                        ChromeIconView(icon: .cameraPlus, size: 26, motion: .float)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {

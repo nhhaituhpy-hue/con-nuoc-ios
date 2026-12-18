@@ -110,9 +110,9 @@ struct TripDetailView: View {
                             }
 
                             HStack(spacing: 8) {
-                                infoPill(icon: "water.waves", text: tideSnapshot, color: AppTheme.primeGreenDeep)
-                                infoPill(icon: "clock.fill", text: trip.durationText, color: AppTheme.oceanBlue)
-                                infoPill(icon: "drop.fill", text: trip.waterClarity.rawValue, color: AppTheme.seaTeal)
+                                infoPill(chrome: .waves, text: tideSnapshot)
+                                infoPill(chrome: .clock, text: trip.durationText)
+                                infoPill(chrome: .droplets, text: trip.waterClarity.rawValue)
                             }
 
                             // Catch Metrics Row
@@ -208,8 +208,7 @@ struct TripDetailView: View {
 
                                 if !trip.baitUsed.isEmpty {
                                     HStack(spacing: 8) {
-                                        Image(systemName: "flame.fill")
-                                            .foregroundStyle(AppTheme.midAmber)
+                                        ChromeIconView(icon: .flame, size: 20, motion: .pulse)
                                         Text("Mồi sử dụng: \(trip.baitUsed)")
                                             .font(.system(size: 13.5, weight: .semibold))
                                             .foregroundStyle(AppTheme.primaryInk(for: scheme))
@@ -279,11 +278,9 @@ struct TripDetailView: View {
         }
     }
 
-    private func infoPill(icon: String, text: String, color: Color) -> some View {
+    private func infoPill(chrome: ChromeIcon, text: String) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(color)
+            ChromeIconView(icon: chrome, size: 15, motion: .none)
             Text(text)
                 .font(.system(size: 11.5, weight: .semibold, design: .rounded))
                 .foregroundStyle(AppTheme.primaryInk(for: scheme))

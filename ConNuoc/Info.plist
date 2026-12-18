@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>vi</string>
 	<key>CFBundleDisplayName</key>
-	<string>Con Nước</string>
+	<string>Fishing</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,11 +23,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Con Nước cần quyền Camera để bạn chụp ảnh thành quả câu cá và lưu trực tiếp vào nhật ký chuyến đi.</string>
+	<string>Fishing cần quyền Camera để bạn chụp ảnh thành quả câu cá và lưu trực tiếp vào nhật ký chuyến đi.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Con Nước cần quyền Định vị GPS để ghim chính xác tọa độ điểm câu của bạn tại Vũng Rô, Đầm Môn hoặc bất kỳ vịnh biển nào.</string>
+	<string>Fishing cần quyền Định vị GPS để ghim chính xác tọa độ điểm câu của bạn tại Vũng Rô, Đầm Môn hoặc bất kỳ vịnh biển nào.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Con Nước cần quyền Thư viện ảnh để đính kèm hình ảnh thành quả câu cá vào lịch sử chuyến đi.</string>
+	<string>Fishing cần quyền Thư viện ảnh để đính kèm hình ảnh thành quả câu cá vào lịch sử chuyến đi.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

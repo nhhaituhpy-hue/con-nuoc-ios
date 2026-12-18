@@ -44,11 +44,9 @@ struct SpotsMapView: View {
                                 ZStack {
                                     Circle()
                                         .fill(selectedSpot?.id == spot.id ? AppTheme.obsidian : (spot.isFavorite ? AppTheme.primeGreenDeep : AppTheme.oceanBlue))
-                                        .frame(width: 36, height: 36)
+                                        .frame(width: 40, height: 40)
                                         .shadow(color: .black.opacity(0.28), radius: 5, y: 2)
-                                    Image(systemName: spot.terrain.symbolName)
-                                        .font(.system(size: 15, weight: .bold))
-                                        .foregroundStyle(.white)
+                                    ChromeIconView(icon: spot.terrain.chromeIcon, size: 22, motion: selectedSpot?.id == spot.id ? .float : .none)
                                 }
                                 .overlay(
                                     Circle().strokeBorder(Color.white, lineWidth: 2)
@@ -68,10 +66,8 @@ struct SpotsMapView: View {
                             ZStack {
                                 Circle()
                                     .fill(AppTheme.midAmber)
-                                    .frame(width: 28, height: 28)
-                                Image(systemName: "fish.fill")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .frame(width: 32, height: 32)
+                                ChromeIconView(icon: .fish, size: 18, motion: .none)
                             }
                             .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
                             .shadow(color: .black.opacity(0.22), radius: 4, y: 2)
@@ -137,9 +133,7 @@ struct SpotsMapView: View {
                             Button {
                                 useSatellite.toggle()
                             } label: {
-                                Image(systemName: useSatellite ? "globe.asia.australia.fill" : "map")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                ChromeIconView(icon: useSatellite ? .globe : .map, size: 21, motion: .none)
                                     .frame(width: 40, height: 40)
                                     .liquidGlassCircle(interactive: true)
                             }
@@ -148,9 +142,7 @@ struct SpotsMapView: View {
                             Button {
                                 showAddSpotSheet = true
                             } label: {
-                                Image(systemName: "mappin.and.ellipse")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(.white)
+                                ChromeIconView(icon: .mapPinPlus, size: 21, motion: .sheen)
                                     .frame(width: 40, height: 40)
                                     .liquidGlassCircle(tint: AppTheme.primeGreenDeep, interactive: true)
                             }
@@ -175,11 +167,9 @@ struct SpotsMapView: View {
                     } label: {
                         Group {
                             if locationManager.isLocating {
-                                ProgressView().scaleEffect(0.8)
+                                BoardOrbitSpinner(size: 20, tint: AppTheme.oceanBlue)
                             } else {
-                                Image(systemName: "location.north.fill")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(AppTheme.oceanBlue)
+                                ChromeIconView(icon: .navigation, size: 21, motion: .sheen)
                             }
                         }
                         .frame(width: 44, height: 44)
@@ -238,11 +228,12 @@ struct SpotsMapView: View {
                         focus(on: spot.coordinate, span: 0.025)
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: spot.terrain.symbolName)
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 34, height: 34)
-                                .background(Circle().fill(spot.isFavorite ? AppTheme.primeGreenDeep : AppTheme.oceanBlue))
+                            ZStack {
+                                Circle()
+                                    .fill((spot.isFavorite ? AppTheme.primeGreenDeep : AppTheme.oceanBlue).opacity(0.18))
+                                    .frame(width: 38, height: 38)
+                                ChromeIconView(icon: spot.terrain.chromeIcon, size: 22, motion: .none)
+                            }
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(spot.name)

@@ -22,6 +22,17 @@ enum SpotTerrainType: String, CaseIterable, Identifiable, Codable {
         case .offshore: return "sailboat.fill"
         }
     }
+
+    var chromeIcon: ChromeIcon {
+        switch self {
+        case .fishCage: return .anchor
+        case .rockyCliff: return .mountain
+        case .coralReef: return .waves
+        case .bayChannel: return .compass
+        case .sandyBeach: return .mapPin
+        case .offshore: return .sailboat
+        }
+    }
 }
 
 @Model

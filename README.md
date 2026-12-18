@@ -1,6 +1,6 @@
-# Con Nước — Nhật ký & Lịch Câu Cá iOS (Liquid Glass)
+# Fishing — Nhật ký & Lịch Câu Cá iOS (Liquid Glass)
 
-Ứng dụng iPhone native viết bằng **SwiftUI + SwiftData + MapKit**, thiết kế theo ngôn ngữ **iOS 26 Liquid Glass** kết hợp phong cách Bento tối giản (lấy cảm hứng từ mẫu [Dribbble Productivity Dashboard & Calendar](https://dribbble.com/shots/27583405-Productivity-Dashboard-Calendar-Mobile-App)).
+Ứng dụng iPhone native **Fishing** viết bằng **SwiftUI + SwiftData + MapKit**, thiết kế theo ngôn ngữ **iOS 26 Liquid Glass** kết hợp hệ thống icon động từ **Meteocons** (SMIL SVG động), **Withicons Chrome** (3D ánh kim lỏng) và **BoardUI** (chuyển động giao diện & nền trời động).
 
 ---
 
