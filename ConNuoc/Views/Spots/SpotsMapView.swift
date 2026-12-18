@@ -133,9 +133,14 @@ struct SpotsMapView: View {
                             Button {
                                 useSatellite.toggle()
                             } label: {
-                                ChromeIconView(icon: useSatellite ? .globe : .map, size: 21, motion: .none)
-                                    .frame(width: 40, height: 40)
-                                    .liquidGlassCircle(interactive: true)
+                                ChromeToggleIcon(
+                                    isActive: useSatellite,
+                                    activeIcon: .globe,
+                                    inactiveIcon: .map,
+                                    size: 21
+                                )
+                                .frame(width: 40, height: 40)
+                                .liquidGlassCircle(interactive: true)
                             }
                             .buttonStyle(.plain)
 
@@ -165,15 +170,9 @@ struct SpotsMapView: View {
                             }
                         }
                     } label: {
-                        Group {
-                            if locationManager.isLocating {
-                                BoardOrbitSpinner(size: 20, tint: AppTheme.oceanBlue)
-                            } else {
-                                ChromeIconView(icon: .navigation, size: 21, motion: .sheen)
-                            }
-                        }
-                        .frame(width: 44, height: 44)
-                        .liquidGlassCircle(interactive: true)
+                        ChromeGPSIcon(isLocating: locationManager.isLocating, size: 21)
+                            .frame(width: 44, height: 44)
+                            .liquidGlassCircle(interactive: true)
                     }
                     .buttonStyle(.plain)
                 }
@@ -282,11 +281,14 @@ struct SpotsMapView: View {
                     spot.isFavorite.toggle()
                     try? modelContext.save()
                 } label: {
-                    Image(systemName: spot.isFavorite ? "star.fill" : "star")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(spot.isFavorite ? AppTheme.midAmber : AppTheme.secondaryInk(for: scheme))
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
+                    ChromeToggleIcon(
+                        isActive: spot.isFavorite,
+                        activeIcon: .star,
+                        inactiveIcon: .starOff,
+                        size: 19
+                    )
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
                 }
                 .buttonStyle(.plain)
 

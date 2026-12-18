@@ -317,7 +317,7 @@ struct DayTideDetailSheet: View {
 
     private func sunChip(meteocon: MeteoconIcon, label: String, value: String) -> some View {
         HStack(spacing: 6) {
-            AnimatedMeteoconView(icon: meteocon, size: 26, liveAnimated: false)
+            AnimatedMeteoconView(icon: meteocon, size: 28, liveAnimated: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
                     .font(.system(size: 10, weight: .medium))

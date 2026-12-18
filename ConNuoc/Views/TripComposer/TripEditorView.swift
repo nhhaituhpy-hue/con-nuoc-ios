@@ -428,13 +428,9 @@ struct TripEditorView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 6) {
-                        if locationManager.isLocating {
-                            BoardOrbitSpinner(size: 16, tint: .white)
-                        } else {
-                            ChromeIconView(icon: .navigation, size: 17, motion: .none)
-                        }
-                        Text("Lấy GPS hiện tại")
+                    HStack(spacing: 4) {
+                        ChromeGPSIcon(isLocating: locationManager.isLocating, size: 17, ringColor: .white)
+                        Text(locationManager.isLocating ? "Đang định vị..." : "Lấy GPS hiện tại")
                     }
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)

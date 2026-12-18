@@ -108,15 +108,12 @@ struct FishingCalendarView: View {
                                 if !showSearchBar { searchText = "" }
                             }
                         } label: {
-                            Group {
-                                if showSearchBar {
-                                    Image(systemName: "xmark")
-                                        .font(.system(size: 15, weight: .bold))
-                                        .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                                } else {
-                                    ChromeIconView(icon: .search, size: 20, motion: .none)
-                                }
-                            }
+                            ChromeToggleIcon(
+                                isActive: showSearchBar,
+                                activeIcon: .searchX,
+                                inactiveIcon: .search,
+                                size: 21
+                            )
                             .frame(width: 44, height: 44)
                             .scrollHeaderCircle()
                         }

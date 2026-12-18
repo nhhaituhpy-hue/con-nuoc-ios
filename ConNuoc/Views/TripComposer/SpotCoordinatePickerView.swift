@@ -78,9 +78,14 @@ struct SpotCoordinatePickerView: View {
                         Button {
                             useSatellite.toggle()
                         } label: {
-                            ChromeIconView(icon: useSatellite ? .globe : .map, size: 21, motion: .none)
-                                .frame(width: 40, height: 40)
-                                .liquidGlassCircle(interactive: true)
+                            ChromeToggleIcon(
+                                isActive: useSatellite,
+                                activeIcon: .globe,
+                                inactiveIcon: .map,
+                                size: 21
+                            )
+                            .frame(width: 40, height: 40)
+                            .liquidGlassCircle(interactive: true)
                         }
                         .buttonStyle(.plain)
                     }
@@ -151,13 +156,9 @@ struct SpotCoordinatePickerView: View {
                                     }
                                 }
                             } label: {
-                                HStack(spacing: 6) {
-                                    if locationManager.isLocating {
-                                        BoardOrbitSpinner(size: 16, tint: AppTheme.oceanBlue)
-                                    } else {
-                                        ChromeIconView(icon: .navigation, size: 17, motion: .none)
-                                    }
-                                    Text("GPS hiện tại")
+                                HStack(spacing: 4) {
+                                    ChromeGPSIcon(isLocating: locationManager.isLocating, size: 17, ringColor: AppTheme.oceanBlue)
+                                    Text(locationManager.isLocating ? "Đang tìm..." : "GPS hiện tại")
                                 }
                                 .font(.system(size: 13.5, weight: .semibold, design: .rounded))
                                 .foregroundStyle(AppTheme.primaryInk(for: scheme))

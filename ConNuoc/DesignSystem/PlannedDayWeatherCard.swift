@@ -47,24 +47,22 @@ struct PlannedDayWeatherCard: View {
 
                     Spacer()
 
-                    if isLoading {
-                        HStack(spacing: 6) {
-                            BoardThinkingDots(tint: AppTheme.oceanBlue, dotSize: 3.5)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(AppTheme.subtleBentoSurface(for: scheme)))
-                    } else if let onRefresh {
+                    if let onRefresh {
                         Button(action: onRefresh) {
-                            ChromeIconView(
-                                icon: isOffline ? .wifiOff : .refresh,
-                                size: 17,
-                                motion: .none
+                            ChromeRefreshIcon(
+                                isLoading: isLoading,
+                                isOffline: isOffline,
+                                size: 17
                             )
-                            .frame(width: 32, height: 32)
+                            .frame(width: 34, height: 34)
                             .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
                         }
                         .buttonStyle(.plain)
+                        .disabled(isLoading)
+                    } else if isLoading {
+                        ChromeRefreshIcon(isLoading: true, isOffline: false, size: 17)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
                     }
                 }
 
@@ -212,7 +210,7 @@ struct PlannedDayWeatherCard: View {
 
     private func miniMeteoStat(meteocon: MeteoconIcon, label: String, value: String) -> some View {
         HStack(spacing: 6) {
-            AnimatedMeteoconView(icon: meteocon, size: 26, liveAnimated: false)
+            AnimatedMeteoconView(icon: meteocon, size: 28, liveAnimated: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
                     .font(.system(size: 10, weight: .medium))

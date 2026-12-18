@@ -101,17 +101,14 @@ struct DashboardView: View {
                         Button {
                             refreshWeather(force: true)
                         } label: {
-                            Group {
-                                if let loc = activeLocation, weatherService.isLoading(latitude: loc.latitude, longitude: loc.longitude) {
-                                    BoardOrbitSpinner(size: 18, tint: AppTheme.oceanBlue)
-                                } else {
-                                    ChromeIconView(
-                                        icon: weatherService.isOfflineFallback ? .wifiOff : .refresh,
-                                        size: 18,
-                                        motion: .none
-                                    )
-                                }
-                            }
+                            let isRefreshing = activeLocation.map {
+                                weatherService.isLoading(latitude: $0.latitude, longitude: $0.longitude)
+                            } ?? false
+                            ChromeRefreshIcon(
+                                isLoading: isRefreshing,
+                                isOffline: weatherService.isOfflineFallback,
+                                size: 18
+                            )
                             .frame(width: 38, height: 38)
                             .scrollHeaderCircle()
                         }
