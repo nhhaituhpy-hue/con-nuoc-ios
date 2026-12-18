@@ -89,33 +89,31 @@ struct DashboardView: View {
 
                     Spacer()
 
-                    LiquidGlassGroup(spacing: 8) {
-                        HStack(spacing: 8) {
-                            LocationPickerPill(
-                                locations: locations,
-                                selectedLocation: $selectedLocation,
-                                onAddLocation: onOpenAddLocation
-                            )
+                    HStack(spacing: 8) {
+                        LocationPickerPill(
+                            locations: locations,
+                            selectedLocation: $selectedLocation,
+                            onAddLocation: onOpenAddLocation
+                        )
 
-                            Button {
-                                refreshWeather(force: true)
-                            } label: {
-                                Group {
-                                    if let loc = activeLocation, weatherService.isLoading(latitude: loc.latitude, longitude: loc.longitude) {
-                                        BoardOrbitSpinner(size: 18, tint: AppTheme.oceanBlue)
-                                    } else {
-                                        ChromeIconView(
-                                            icon: weatherService.isOfflineFallback ? .wifiOff : .refresh,
-                                            size: 18,
-                                            motion: .none
-                                        )
-                                    }
+                        Button {
+                            refreshWeather(force: true)
+                        } label: {
+                            Group {
+                                if let loc = activeLocation, weatherService.isLoading(latitude: loc.latitude, longitude: loc.longitude) {
+                                    BoardOrbitSpinner(size: 18, tint: AppTheme.oceanBlue)
+                                } else {
+                                    ChromeIconView(
+                                        icon: weatherService.isOfflineFallback ? .wifiOff : .refresh,
+                                        size: 18,
+                                        motion: .none
+                                    )
                                 }
-                                .frame(width: 38, height: 38)
-                                .liquidGlassCircle(interactive: true)
                             }
-                            .buttonStyle(.plain)
+                            .frame(width: 38, height: 38)
+                            .scrollHeaderCircle()
                         }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.top, 4)
@@ -130,56 +128,56 @@ struct DashboardView: View {
                     }
                 )
 
-                // Dribbble 2x2 Bento KPI Grid
-                let gridColumns = [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
-                ]
+                // Dribbble 2x2 Bento KPI Grid (Static 2x2 HStack rows — zero LazyVGrid scroll layout thrashing)
+                let highPeakText = todayForecast.nextHighTide.map { "Đỉnh \($0.timeString)" } ?? todayForecast.currentFlowState.shortLabel
+                let golden = todayForecast.primaryGoldenWindow
 
-                LazyVGrid(columns: gridColumns, spacing: 12) {
-                    // 1. Con Nước Hôm Nay (Live SMIL-Animated Meteocon Moon Phase)
-                    let highPeakText = todayForecast.nextHighTide.map { "Đỉnh \($0.timeString)" } ?? todayForecast.currentFlowState.shortLabel
-                    BentoMetricCard(
-                        title: "Con nước ÂL",
-                        value: todayForecast.cycleCategory.shortBadge,
-                        badgeText: "M\(todayForecast.lunarDate.day)",
-                        badgeColor: AppTheme.dotColor(for: todayForecast.cycleCategory),
-                        badgeDarkText: todayForecast.cycleCategory == .springStrong,
-                        subtitle: "\(highPeakText) • \(String(format: "%.1fm", todayForecast.maxHeightMeters))",
-                        progress: Double(todayForecast.fishingScore) / 100.0,
-                        iconKind: .meteocon(todayForecast.lunarDate.meteoconMoon, live: true),
-                        symbolTint: AppTheme.color(for: todayForecast.cycleCategory)
-                    )
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        BentoMetricCard(
+                            title: "Con nước ÂL",
+                            value: todayForecast.cycleCategory.shortBadge,
+                            badgeText: "M\(todayForecast.lunarDate.day)",
+                            badgeColor: AppTheme.dotColor(for: todayForecast.cycleCategory),
+                            badgeDarkText: todayForecast.cycleCategory == .springStrong,
+                            subtitle: "\(highPeakText) • \(String(format: "%.1fm", todayForecast.maxHeightMeters))",
+                            progress: Double(todayForecast.fishingScore) / 100.0,
+                            iconKind: .meteocon(todayForecast.lunarDate.meteoconMoon, live: true),
+                            symbolTint: AppTheme.color(for: todayForecast.cycleCategory)
+                        )
+                        .frame(maxWidth: .infinity)
 
-                    // 2. Thời tiết & Sóng biển (Live SMIL-Animated Meteocon Weather)
-                    weatherBentoCard
+                        weatherBentoCard
+                            .frame(maxWidth: .infinity)
+                    }
 
-                    // 3. Giờ vàng săn cá (3D Withicons Chrome Sparkles)
-                    let golden = todayForecast.primaryGoldenWindow
-                    BentoMetricCard(
-                        title: "Giờ vàng câu",
-                        value: golden.map { shortStart($0.start) } ?? "05:30",
-                        badgeText: golden?.label == "Đón nước lên" ? "Lên" : "Sáng",
-                        badgeColor: AppTheme.primeGreen,
-                        badgeDarkText: true,
-                        subtitle: golden?.rangeString ?? "Bình minh",
-                        progress: Double(golden?.score ?? 82) / 100.0,
-                        iconKind: .chrome(.sparkles, .float),
-                        symbolTint: AppTheme.midAmber
-                    )
+                    HStack(spacing: 12) {
+                        BentoMetricCard(
+                            title: "Giờ vàng câu",
+                            value: golden.map { shortStart($0.start) } ?? "05:30",
+                            badgeText: golden?.label == "Đón nước lên" ? "Lên" : "Sáng",
+                            badgeColor: AppTheme.primeGreen,
+                            badgeDarkText: true,
+                            subtitle: golden?.rangeString ?? "Bình minh",
+                            progress: Double(golden?.score ?? 82) / 100.0,
+                            iconKind: .chrome(.sparkles, .none),
+                            symbolTint: AppTheme.midAmber
+                        )
+                        .frame(maxWidth: .infinity)
 
-                    // 4. Thống kê nhật ký câu (3D Withicons Chrome Fish)
-                    BentoMetricCard(
-                        title: "Thành quả",
-                        value: totalWeightKg > 0 ? String(format: "%.1fkg", totalWeightKg) : "\(trips.count)",
-                        badgeText: "\(totalPhotoCount) ảnh",
-                        badgeColor: AppTheme.oceanBlue,
-                        badgeDarkText: false,
-                        subtitle: "\(thisMonthTrips.count) chuyến tháng này • \(spots.count) điểm",
-                        progress: min(1.0, max(0.15, Double(max(trips.count, 1)) / 10.0)),
-                        iconKind: .chrome(.fish, .wiggle),
-                        symbolTint: AppTheme.seaTeal
-                    )
+                        BentoMetricCard(
+                            title: "Thành quả",
+                            value: totalWeightKg > 0 ? String(format: "%.1fkg", totalWeightKg) : "\(trips.count)",
+                            badgeText: "\(totalPhotoCount) ảnh",
+                            badgeColor: AppTheme.oceanBlue,
+                            badgeDarkText: false,
+                            subtitle: "\(thisMonthTrips.count) chuyến tháng này • \(spots.count) điểm",
+                            progress: min(1.0, max(0.15, Double(max(trips.count, 1)) / 10.0)),
+                            iconKind: .chrome(.fish, .none),
+                            symbolTint: AppTheme.seaTeal
+                        )
+                        .frame(maxWidth: .infinity)
+                    }
                 }
 
                 // 7-Day Fishing Forecast Strip (Weather + Wave + Lunar Con Nước)
@@ -431,7 +429,7 @@ struct DashboardView: View {
                 .padding(14)
                 .bentoGlassCard(cornerRadius: 22, elevated: true)
             } else {
-                LazyVStack(spacing: 10) {
+                VStack(spacing: 10) {
                     ForEach(sorted.prefix(3)) { trip in
                         Button {
                             onSelectTrip(trip)

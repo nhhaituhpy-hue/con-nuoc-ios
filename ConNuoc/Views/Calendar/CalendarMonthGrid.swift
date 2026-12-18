@@ -26,7 +26,26 @@ struct CalendarMonthGrid: View {
 
     private let calendar = VietnameseLunarCalendar.vietnamCalendar
     private let weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    private var weekRows: [[CalendarDayEntry]] {
+        stride(from: 0, to: cachedEntries.count, by: 7).map { start in
+            let end = min(start + 7, cachedEntries.count)
+            var row = Array(cachedEntries[start..<end])
+            while row.count < 7 {
+                row.append(
+                    CalendarDayEntry(
+                        id: "trail-\(monthID)-\(start)-\(row.count)",
+                        date: nil,
+                        dayNumber: 0,
+                        dayKey: "",
+                        lunar: nil,
+                        tideCycle: .transitional
+                    )
+                )
+            }
+            return row
+        }
+    }
 
     private var monthTitle: String {
         let comps = calendar.dateComponents([.month, .year], from: displayedMonth)
@@ -92,8 +111,8 @@ struct CalendarMonthGrid: View {
                 }
             }
 
-            // Weekday Header (T2 - CN)
-            LazyVGrid(columns: columns, spacing: 6) {
+            // Static Weekday Header (Zero LazyVGrid scroll layout thrashing)
+            HStack(spacing: 4) {
                 ForEach(weekdays, id: \.self) { wd in
                     Text(wd)
                         .font(.system(size: 11.5, weight: .semibold, design: .rounded))
@@ -102,24 +121,29 @@ struct CalendarMonthGrid: View {
                 }
             }
 
-            // Precomputed Days Grid
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(cachedEntries) { entry in
-                    if let date = entry.date, let lunar = entry.lunar {
-                        dayCell(
-                            entry: entry,
-                            date: date,
-                            lunar: lunar,
-                            isSelected: entry.dayKey == selectedKey,
-                            isToday: entry.dayKey == todayKey,
-                            dayTrips: tripLookup[entry.dayKey] ?? []
-                        )
-                    } else {
-                        Color.clear.frame(height: 52)
+            // Fixed Static 6x7 Calendar Rows (Locked 60/120fps UIScrollView dragging!)
+            VStack(spacing: 8) {
+                ForEach(Array(weekRows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 4) {
+                        ForEach(row) { entry in
+                            if let date = entry.date, let lunar = entry.lunar {
+                                dayCell(
+                                    entry: entry,
+                                    date: date,
+                                    lunar: lunar,
+                                    isSelected: entry.dayKey == selectedKey,
+                                    isToday: entry.dayKey == todayKey,
+                                    dayTrips: tripLookup[entry.dayKey] ?? []
+                                )
+                            } else {
+                                Color.clear
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 52)
+                            }
+                        }
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: selectedKey)
 
             // Con Nước Legend Footer
             HStack(spacing: 12) {
@@ -280,7 +304,7 @@ struct CalendarMonthGrid: View {
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(CalendarCellTapStyle())
+        .buttonStyle(.plain)
     }
 
     private func monthNavButton(systemName: String, action: @escaping () -> Void) -> some View {
@@ -311,13 +335,5 @@ struct CalendarMonthGrid: View {
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(AppTheme.secondaryInk(for: scheme))
         }
-    }
-}
-
-private struct CalendarCellTapStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.90 : 1.0)
-            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }

@@ -100,37 +100,35 @@ struct FishingCalendarView: View {
 
                     Spacer()
 
-                    LiquidGlassGroup(spacing: 10) {
-                        HStack(spacing: 10) {
-                            Button {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                    showSearchBar.toggle()
-                                    if !showSearchBar { searchText = "" }
-                                }
-                            } label: {
-                                Group {
-                                    if showSearchBar {
-                                        Image(systemName: "xmark")
-                                            .font(.system(size: 15, weight: .bold))
-                                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                                    } else {
-                                        ChromeIconView(icon: .search, size: 20, motion: .none)
-                                    }
-                                }
-                                .frame(width: 44, height: 44)
-                                .liquidGlassCircle(interactive: true)
+                    HStack(spacing: 10) {
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                showSearchBar.toggle()
+                                if !showSearchBar { searchText = "" }
                             }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                onCreateTripForDate(selectedDate)
-                            } label: {
-                                ChromeIconView(icon: .calendarPlus, size: 21, motion: .sheen)
-                                    .frame(width: 44, height: 44)
-                                    .liquidGlassCircle(interactive: true)
+                        } label: {
+                            Group {
+                                if showSearchBar {
+                                    Image(systemName: "xmark")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                } else {
+                                    ChromeIconView(icon: .search, size: 20, motion: .none)
+                                }
                             }
-                            .buttonStyle(.plain)
+                            .frame(width: 44, height: 44)
+                            .scrollHeaderCircle()
                         }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            onCreateTripForDate(selectedDate)
+                        } label: {
+                            ChromeIconView(icon: .calendarPlus, size: 21, motion: .none)
+                                .frame(width: 44, height: 44)
+                                .scrollHeaderCircle()
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.top, 4)
@@ -211,7 +209,7 @@ struct FishingCalendarView: View {
                     if filteredTripsForDay.isEmpty {
                         emptyDayCard
                     } else {
-                        LazyVStack(spacing: 10) {
+                        VStack(spacing: 10) {
                             ForEach(filteredTripsForDay) { trip in
                                 Button {
                                     onSelectTrip(trip)

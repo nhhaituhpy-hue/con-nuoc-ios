@@ -98,24 +98,11 @@ struct BoardLiveSkyBackdrop: View {
     }
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: skyColors, startPoint: .topLeading, endPoint: .bottomTrailing)
-
-            RadialGradient(
-                colors: [skyColors[0].opacity(0.9), .clear],
-                center: .topTrailing,
-                startRadius: 8,
-                endRadius: 190
-            )
-
-            RadialGradient(
-                colors: [skyColors[1].opacity(0.8), .clear],
-                center: .bottomLeading,
-                startRadius: 8,
-                endRadius: 170
-            )
-        }
-        .clipped()
+        LinearGradient(
+            colors: [skyColors[0], skyColors[1], Color.clear],
+            startPoint: .topTrailing,
+            endPoint: .bottomLeading
+        )
         .allowsHitTesting(false)
     }
 }

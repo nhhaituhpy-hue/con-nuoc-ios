@@ -21,17 +21,18 @@ enum AppTheme {
     /// Signature high-contrast dark obsidian dock & pill (#111315)
     static let obsidian = Color(red: 0.067, green: 0.075, blue: 0.082)
 
-    /// Soft neutral Bento card surface in Light / Dark
+    /// 100% opaque Bento card surfaces so CoreAnimation draws analytical shadow paths
+    /// with ZERO offscreen framebuffer rasterization during scrolling.
     static func cardSurface(for scheme: ColorScheme) -> Color {
         scheme == .dark
             ? Color(red: 0.11, green: 0.13, blue: 0.16)
-            : Color.white.opacity(0.92)
+            : Color.white
     }
 
     static func subtleBentoSurface(for scheme: ColorScheme) -> Color {
         scheme == .dark
-            ? Color(red: 0.13, green: 0.15, blue: 0.19)
-            : Color(red: 0.96, green: 0.965, blue: 0.972).opacity(0.95)
+            ? Color(red: 0.145, green: 0.165, blue: 0.205)
+            : Color(red: 0.955, green: 0.96, blue: 0.968)
     }
 
     static func canvasColor(for scheme: ColorScheme) -> Color {
@@ -107,73 +108,26 @@ enum AppTheme {
     }
 }
 
-/// Diffused sage-mint to warm-sand ambient backdrop inspired by the Dribbble showcase,
-/// providing rich light refraction beneath iOS 26 Liquid Glass controls.
+/// Single-pass gradient backdrop (zero stacked RadialGradient overdraw during scrolling).
 struct AmbientOceanBackdrop: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        ZStack {
-            AppTheme.canvasColor(for: scheme)
-                .ignoresSafeArea()
-
-            if scheme == .light {
-                RadialGradient(
-                    colors: [
-                        Color(red: 0.79, green: 0.89, blue: 0.72).opacity(0.42),
-                        Color.clear
-                    ],
-                    center: .topLeading,
-                    startRadius: 20,
-                    endRadius: 380
-                )
-                .ignoresSafeArea()
-
-                RadialGradient(
-                    colors: [
-                        Color(red: 0.93, green: 0.84, blue: 0.76).opacity(0.45),
-                        Color.clear
-                    ],
-                    center: .topTrailing,
-                    startRadius: 10,
-                    endRadius: 360
-                )
-                .ignoresSafeArea()
-
-                RadialGradient(
-                    colors: [
-                        AppTheme.oceanBlue.opacity(0.08),
-                        Color.clear
-                    ],
-                    center: .bottom,
-                    startRadius: 20,
-                    endRadius: 340
-                )
-                .ignoresSafeArea()
-            } else {
-                RadialGradient(
-                    colors: [
-                        AppTheme.seaTeal.opacity(0.22),
-                        Color.clear
-                    ],
-                    center: .topLeading,
-                    startRadius: 20,
-                    endRadius: 360
-                )
-                .ignoresSafeArea()
-
-                RadialGradient(
-                    colors: [
-                        AppTheme.oceanBlue.opacity(0.18),
-                        Color.clear
-                    ],
-                    center: .topTrailing,
-                    startRadius: 10,
-                    endRadius: 340
-                )
-                .ignoresSafeArea()
-            }
-        }
-        .drawingGroup()
+        LinearGradient(
+            colors: scheme == .light
+                ? [
+                    Color(red: 0.915, green: 0.952, blue: 0.915),
+                    Color(red: 0.955, green: 0.952, blue: 0.945),
+                    Color(red: 0.945, green: 0.955, blue: 0.972)
+                ]
+                : [
+                    Color(red: 0.045, green: 0.075, blue: 0.105),
+                    Color(red: 0.055, green: 0.068, blue: 0.090),
+                    Color(red: 0.045, green: 0.060, blue: 0.085)
+                ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
     }
 }

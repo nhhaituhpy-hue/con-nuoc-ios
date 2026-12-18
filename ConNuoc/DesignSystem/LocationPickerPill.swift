@@ -45,7 +45,7 @@ struct LocationPickerPill: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .liquidGlassCapsule(interactive: true)
+            .scrollHeaderCapsule()
         }
     }
 }

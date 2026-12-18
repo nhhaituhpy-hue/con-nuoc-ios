@@ -94,8 +94,10 @@ struct LiquidGlassCapsuleModifier: ViewModifier {
     }
 }
 
-/// Applies a crisp, 120fps-optimized Bento card surface (zero real-time backdrop blur lag in ScrollViews,
-/// following Apple HIG: reserve refractive Liquid Glass strictly for floating navigation chrome).
+/// Applies a locked-60/120fps Bento card surface.
+/// CRITICAL CoreAnimation optimization: `.shadow(...)` is attached ONLY to the 100% opaque
+/// `RoundedRectangle` background (never to the outer content container!), eliminating offscreen
+/// alpha-channel shadow rasterization of child views on every scroll frame.
 struct BentoGlassCardModifier: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let cornerRadius: CGFloat
@@ -106,27 +108,20 @@ struct BentoGlassCardModifier: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(elevated ? AppTheme.cardSurface(for: scheme) : AppTheme.subtleBentoSurface(for: scheme))
+                    .shadow(
+                        color: Color.black.opacity(scheme == .dark ? 0.24 : 0.055),
+                        radius: elevated ? 7 : 3,
+                        x: 0,
+                        y: elevated ? 3 : 1
+                    )
             }
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(scheme == .dark ? 0.14 : 0.95),
-                                Color.black.opacity(scheme == .dark ? 0.22 : 0.04)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.9
+                        scheme == .dark ? Color.white.opacity(0.09) : Color.black.opacity(0.045),
+                        lineWidth: 0.75
                     )
             }
-            .shadow(
-                color: Color.black.opacity(scheme == .dark ? 0.22 : 0.048),
-                radius: elevated ? 10 : 5,
-                x: 0,
-                y: elevated ? 4 : 2
-            )
     }
 }
 
@@ -186,6 +181,42 @@ struct LiquidGlassCircleModifier: ViewModifier {
     }
 }
 
+/// Lightweight opaque pill/circle button surface for controls placed INSIDE a ScrollView,
+/// avoiding live Liquid Glass refraction re-sampling on every scroll pixel (per Apple HIG).
+struct ScrollHeaderCapsuleModifier: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                Capsule()
+                    .fill(AppTheme.cardSurface(for: scheme))
+                    .shadow(color: Color.black.opacity(scheme == .dark ? 0.22 : 0.06), radius: 5, y: 2)
+            }
+            .overlay {
+                Capsule()
+                    .strokeBorder(scheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.05), lineWidth: 0.75)
+            }
+    }
+}
+
+struct ScrollHeaderCircleModifier: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                Circle()
+                    .fill(AppTheme.cardSurface(for: scheme))
+                    .shadow(color: Color.black.opacity(scheme == .dark ? 0.22 : 0.06), radius: 5, y: 2)
+            }
+            .overlay {
+                Circle()
+                    .strokeBorder(scheme == .dark ? Color.white.opacity(0.12) : Color.black.opacity(0.05), lineWidth: 0.75)
+            }
+    }
+}
+
 extension View {
     func liquidGlassCapsule(tint: Color? = nil, interactive: Bool = true, isDarkDock: Bool = false) -> some View {
         modifier(LiquidGlassCapsuleModifier(tint: tint, interactive: interactive, isDarkDock: isDarkDock))
@@ -193,6 +224,14 @@ extension View {
 
     func liquidGlassCircle(tint: Color? = nil, interactive: Bool = true) -> some View {
         modifier(LiquidGlassCircleModifier(tint: tint, interactive: interactive))
+    }
+
+    func scrollHeaderCapsule() -> some View {
+        modifier(ScrollHeaderCapsuleModifier())
+    }
+
+    func scrollHeaderCircle() -> some View {
+        modifier(ScrollHeaderCircleModifier())
     }
 
     func bentoGlassCard(cornerRadius: CGFloat = 26, elevated: Bool = true) -> some View {
