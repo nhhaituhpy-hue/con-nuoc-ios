@@ -43,9 +43,7 @@ struct FloatingGlassTabBar: View {
                     ForEach(AppTab.allCases) { tab in
                         let isSelected = selectedTab == tab
                         Button {
-                            withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
-                                selectedTab = tab
-                            }
+                            selectedTab = tab
                         } label: {
                             HStack(spacing: 6) {
                                 ChromeIconView(

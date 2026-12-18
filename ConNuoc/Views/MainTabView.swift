@@ -113,7 +113,6 @@ struct MainTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(.easeOut(duration: 0.16), value: selectedTab)
 
             FloatingGlassTabBar(
                 selectedTab: Binding(
@@ -174,7 +173,7 @@ struct MainTabView: View {
         if !mountedTabs.contains(tab) {
             mountedTabs.insert(tab)
         }
-        withAnimation(.snappy(duration: 0.24)) {
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
             selectedTab = tab
         }
     }

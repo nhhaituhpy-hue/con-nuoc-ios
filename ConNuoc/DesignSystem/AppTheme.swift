@@ -174,5 +174,6 @@ struct AmbientOceanBackdrop: View {
                 .ignoresSafeArea()
             }
         }
+        .drawingGroup()
     }
 }

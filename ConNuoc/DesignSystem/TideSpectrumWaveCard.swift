@@ -95,43 +95,41 @@ struct TideSpectrumWaveCard: View {
                 }
             }
 
-            // Spectrum Vertical Bar Wave Chart (Interactive Drag Scrub)
+            // Spectrum Vertical Bar Wave Chart (Single-pass Metal Canvas — zero scroll conflict)
             GeometryReader { geo in
                 let samples = forecast.samples
                 let maxHeight = max(2.2, forecast.maxHeightMeters + 0.15)
                 let minHeight = max(0.0, forecast.minHeightMeters - 0.35)
                 let span = max(0.4, maxHeight - minHeight)
-                let barCount = max(1, samples.count)
-                let spacing: CGFloat = 2.2
-                let barWidth = max(2.0, (geo.size.width - CGFloat(barCount - 1) * spacing) / CGFloat(barCount))
 
                 ZStack(alignment: .bottom) {
-                    HStack(alignment: .bottom, spacing: spacing) {
-                        ForEach(samples) { sample in
+                    Canvas { context, size in
+                        let barCount = max(1, samples.count)
+                        let spacing: CGFloat = 2.2
+                        let barWidth = max(2.0, (size.width - CGFloat(barCount - 1) * spacing) / CGFloat(barCount))
+                        let chartBottom = size.height - 22
+                        let maxBarH = max(20, chartBottom - 4)
+
+                        for (idx, sample) in samples.enumerated() {
                             let normH = max(0.16, min(1.0, (sample.heightMeters - minHeight) / span))
                             let isSelected = selectedIndex == sample.id
+                            let barH = max(18, maxBarH * normH) * (isSelected ? 1.05 : 1.0)
+                            let x = CGFloat(idx) * (barWidth + spacing)
+                            let y = chartBottom - barH
+                            let rect = CGRect(x: x, y: y, width: barWidth, height: barH)
+                            let path = Path(roundedRect: rect, cornerRadius: barWidth / 2)
                             let barColor = AppTheme.spectrumColor(for: sample.activityIndex)
-
-                            RoundedRectangle(cornerRadius: barWidth / 2, style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            barColor.opacity(isSelected ? 1.0 : 0.92),
-                                            barColor.opacity(isSelected ? 0.55 : 0.24)
-                                        ],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                                .frame(
-                                    width: barWidth,
-                                    height: max(18, (geo.size.height - 24) * normH)
-                                )
-                                .scaleEffect(y: isSelected ? 1.05 : 1.0, anchor: .bottom)
+                            let shading = GraphicsContext.Shading.linearGradient(
+                                Gradient(colors: [
+                                    barColor.opacity(isSelected ? 1.0 : 0.92),
+                                    barColor.opacity(isSelected ? 0.55 : 0.24)
+                                ]),
+                                startPoint: CGPoint(x: rect.midX, y: rect.minY),
+                                endPoint: CGPoint(x: rect.midX, y: rect.maxY)
+                            )
+                            context.fill(path, with: shading)
                         }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 22)
 
                     // Time Axis Labels embedded cleanly over lower spectrum area
                     HStack {
@@ -151,22 +149,13 @@ struct TideSpectrumWaveCard: View {
                     .padding(.bottom, 2)
                 }
                 .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            let x = max(0, min(geo.size.width, value.location.x))
-                            let idx = Int((x / max(1, geo.size.width)) * CGFloat(samples.count - 1))
-                            if selectedIndex != idx {
-                                selectedIndex = max(0, min(samples.count - 1, idx))
-                            }
-                        }
-                        .onEnded { _ in
-                            withAnimation(.easeOut(duration: 0.22)) {
-                                selectedIndex = nil
-                            }
-                        }
-                )
-                .sensoryFeedback(.selection, trigger: selectedIndex)
+                .onTapGesture { location in
+                    let x = max(0, min(geo.size.width, location.x))
+                    let idx = max(0, min(samples.count - 1, Int((x / max(1, geo.size.width)) * CGFloat(samples.count - 1))))
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        selectedIndex = (selectedIndex == idx) ? nil : idx
+                    }
+                }
             }
             .frame(height: 150)
 

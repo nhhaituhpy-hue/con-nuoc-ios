@@ -138,19 +138,6 @@ struct CalendarMonthGrid: View {
         }
         .padding(16)
         .bentoGlassCard(cornerRadius: 28, elevated: true)
-        .gesture(
-            DragGesture(minimumDistance: 36, coordinateSpace: .local)
-                .onEnded { value in
-                    let dx = value.translation.width
-                    let dy = value.translation.height
-                    guard abs(dx) > abs(dy) * 1.4 else { return }
-                    if dx < -42 {
-                        shiftMonth(by: 1)
-                    } else if dx > 42 {
-                        shiftMonth(by: -1)
-                    }
-                }
-        )
         .onAppear {
             rebuildMonthIfNeeded()
         }
