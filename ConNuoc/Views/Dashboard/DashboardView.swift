@@ -28,13 +28,15 @@ struct DashboardView: View {
     }
 
     private var todayForecast: DailyTideForecast {
-        TideCalculator.forecast(
-            for: Date(),
+        let today = Date()
+        return TideCalculator.forecast(
+            for: today,
             locationName: activeLocation?.name ?? "Vũng Rô",
             latitude: activeLocation?.latitude ?? 12.8685,
             longitude: activeLocation?.longitude ?? 109.4152,
             phaseOffsetMinutes: activeLocation?.tidePhaseOffsetMinutes ?? 0,
-            amplitudeScale: activeLocation?.tideAmplitudeScale ?? 1.0
+            amplitudeScale: activeLocation?.tideAmplitudeScale ?? 1.0,
+            liveHourlyMSL: weatherBundle?.liveHourlySeaLevel(for: today)
         )
     }
 

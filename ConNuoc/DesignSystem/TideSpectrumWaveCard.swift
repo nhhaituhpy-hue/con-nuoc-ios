@@ -28,6 +28,9 @@ struct TideSpectrumWaveCard: View {
                     Text("\(forecast.lunarDate.fullVietnameseString) • \(forecast.cycleCategory.rawValue)")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                    Text("\(forecast.dataSource.rawValue) • Biên độ \(String(format: "%.2fm", forecast.tideRangeMeters))")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(forecast.dataSource == .liveHydrodynamic ? AppTheme.primeGreenDeep : AppTheme.secondaryInk(for: scheme))
                 }
 
                 Spacer()

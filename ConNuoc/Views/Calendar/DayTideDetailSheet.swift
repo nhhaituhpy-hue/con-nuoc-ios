@@ -21,6 +21,11 @@ struct DayTideDetailSheet: View {
 
     private let calendar = VietnameseLunarCalendar.vietnamCalendar
 
+    private var weatherBundle: MarineWeatherBundle? {
+        guard let loc = location else { return nil }
+        return weatherService.cachedBundle(latitude: loc.latitude, longitude: loc.longitude)
+    }
+
     private var forecast: DailyTideForecast {
         TideCalculator.forecast(
             for: activeDate,
@@ -28,14 +33,13 @@ struct DayTideDetailSheet: View {
             latitude: location?.latitude ?? 12.8685,
             longitude: location?.longitude ?? 109.4152,
             phaseOffsetMinutes: location?.tidePhaseOffsetMinutes ?? 0,
-            amplitudeScale: location?.tideAmplitudeScale ?? 1.0
+            amplitudeScale: location?.tideAmplitudeScale ?? 1.0,
+            liveHourlyMSL: weatherBundle?.liveHourlySeaLevel(for: activeDate)
         )
     }
 
     private var dayWeather: DailyWeatherForecast? {
-        guard let loc = location else { return nil }
-        return weatherService.cachedBundle(latitude: loc.latitude, longitude: loc.longitude)?
-            .forecast(for: activeDate)
+        weatherBundle?.forecast(for: activeDate)
     }
 
     private var tripsOnActiveDate: [FishingTrip] {

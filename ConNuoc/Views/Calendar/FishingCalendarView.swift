@@ -35,7 +35,8 @@ struct FishingCalendarView: View {
             latitude: activeLocation?.latitude ?? 12.8685,
             longitude: activeLocation?.longitude ?? 109.4152,
             phaseOffsetMinutes: activeLocation?.tidePhaseOffsetMinutes ?? 0,
-            amplitudeScale: activeLocation?.tideAmplitudeScale ?? 1.0
+            amplitudeScale: activeLocation?.tideAmplitudeScale ?? 1.0,
+            liveHourlyMSL: selectedWeatherBundle?.liveHourlySeaLevel(for: selectedDate)
         )
     }
 

@@ -33,8 +33,8 @@ enum SampleDataSeeder {
             longitude: 109.3897,
             marineLatitude: 12.6400,
             marineLongitude: 109.5200,
-            tidePhaseOffsetMinutes: 12,
-            tideAmplitudeScale: 1.04,
+            tidePhaseOffsetMinutes: 0,
+            tideAmplitudeScale: 1.0,
             targetSpecies: ["Cá mú", "Cá hồng", "Cá hường", "Cá sòng", "Mực lá", "Cá chẽm"],
             isDefault: true,
             sortOrder: 1

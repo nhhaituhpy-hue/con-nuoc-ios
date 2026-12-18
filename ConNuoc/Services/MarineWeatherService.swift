@@ -42,6 +42,7 @@ struct HourlyWeatherPoint: Identifiable, Codable, Hashable, Sendable {
     let waveHeightMeters: Double?
     let wavePeriodSeconds: Double?
     let seaTemperatureC: Double?
+    let seaLevelMslMeters: Double?
 
     var id: String { timeISO }
 
@@ -173,6 +174,18 @@ struct MarineWeatherBundle: Codable, Sendable {
     func forecast(for date: Date) -> DailyWeatherForecast? {
         let key = MarineWeatherBundle.dayKey(from: date)
         return dailyForecasts.first(where: { $0.dateISO == key })
+    }
+
+    /// Returns 24 hourly live hydrodynamic sea-level points (meters above MSL) for a date when available.
+    func liveHourlySeaLevel(for date: Date) -> [Int: Double]? {
+        guard let day = forecast(for: date) else { return nil }
+        var map: [Int: Double] = [:]
+        for pt in day.hourlyPoints {
+            if let sl = pt.seaLevelMslMeters {
+                map[pt.hour] = sl
+            }
+        }
+        return map.count >= 20 ? map : nil
     }
 
     func windowSummary(start: Date, end: Date) -> TripWindowWeatherSummary? {
@@ -312,6 +325,7 @@ private struct OpenMeteoMarineResponse: Decodable, Sendable {
         let wave_height: [Double?]?
         let wave_period: [Double?]?
         let sea_surface_temperature: [Double?]?
+        let sea_level_height_msl: [Double?]?
     }
     struct Daily: Decodable, Sendable {
         let time: [String]
@@ -334,7 +348,7 @@ final class MarineWeatherService {
     private(set) var isOfflineFallback: Bool = false
     private(set) var lastErrorMessage: String?
 
-    private let cachePrefix = "connuoc_weather_cache_v1_"
+    private let cachePrefix = "connuoc_weather_cache_v2_"
     private let session: URLSession
 
     init() {
@@ -434,7 +448,7 @@ final class MarineWeatherService {
             URLQueryItem(name: "latitude", value: String(format: "%.4f", latitude)),
             URLQueryItem(name: "longitude", value: String(format: "%.4f", longitude)),
             URLQueryItem(name: "current", value: "wave_height,wave_period,sea_surface_temperature,ocean_current_velocity"),
-            URLQueryItem(name: "hourly", value: "wave_height,wave_period,sea_surface_temperature"),
+            URLQueryItem(name: "hourly", value: "wave_height,wave_period,sea_surface_temperature,sea_level_height_msl"),
             URLQueryItem(name: "daily", value: "wave_height_max,wave_period_max"),
             URLQueryItem(name: "forecast_days", value: "7"),
             URLQueryItem(name: "cell_selection", value: "nearest"),
@@ -465,14 +479,15 @@ final class MarineWeatherService {
         guard let daily = weather.daily else { return nil }
 
         // Index marine hourly by ISO timestamp
-        var marineHourlyMap: [String: (wave: Double?, period: Double?, seaTemp: Double?)] = [:]
+        var marineHourlyMap: [String: (wave: Double?, period: Double?, seaTemp: Double?, seaLevel: Double?)] = [:]
         if let mh = marine?.hourly {
             for idx in mh.time.indices {
                 let t = mh.time[idx]
                 let w = safeElement(mh.wave_height, at: idx)
                 let p = safeElement(mh.wave_period, at: idx)
                 let st = safeElement(mh.sea_surface_temperature, at: idx)
-                marineHourlyMap[t] = (w, p, st)
+                let sl = safeElement(mh.sea_level_height_msl, at: idx)
+                marineHourlyMap[t] = (w, p, st, sl)
             }
         }
 
@@ -509,7 +524,8 @@ final class MarineWeatherService {
                     surfacePressureHpa: safeElement(wh.surface_pressure, at: idx),
                     waveHeightMeters: mSlot?.wave,
                     wavePeriodSeconds: mSlot?.period,
-                    seaTemperatureC: mSlot?.seaTemp
+                    seaTemperatureC: mSlot?.seaTemp,
+                    seaLevelMslMeters: mSlot?.seaLevel
                 )
                 hourlyByDay[datePart, default: []].append(point)
             }
