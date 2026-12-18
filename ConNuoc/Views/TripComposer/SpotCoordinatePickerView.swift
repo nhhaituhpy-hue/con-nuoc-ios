@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import UIKit
 
 /// Interactive Satellite/Standard Map coordinate picker:
 /// Tap anywhere on the bay/reef/fish cage to drop an exact GPS pin, or grab live GPS.
@@ -17,6 +18,7 @@ struct SpotCoordinatePickerView: View {
     @State private var latInput: String
     @State private var lonInput: String
     @State private var showManualEntry: Bool = false
+    @State private var showLocationDeniedAlert: Bool = false
 
     init(coordinate: Binding<CLLocationCoordinate2D>, locationManager: LocationManager, title: String) {
         self._coordinate = coordinate
@@ -145,6 +147,10 @@ struct SpotCoordinatePickerView: View {
                         HStack(spacing: 10) {
                             Button {
                                 Task {
+                                    if locationManager.authorizationStatus == .denied || locationManager.authorizationStatus == .restricted {
+                                        showLocationDeniedAlert = true
+                                        return
+                                    }
                                     if let gps = await locationManager.requestCurrentCoordinate() {
                                         draftCoordinate = gps
                                         latInput = String(format: "%.6f", gps.latitude)
@@ -196,6 +202,16 @@ struct SpotCoordinatePickerView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Hủy") { dismiss() }
                 }
+            }
+            .alert("Chưa cấp quyền Định vị GPS", isPresented: $showLocationDeniedAlert) {
+                Button("Để sau", role: .cancel) {}
+                Button("Mở Cài đặt") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            } message: {
+                Text("Bạn có thể bật quyền Định vị trong Cài đặt hoặc chạm trực tiếp lên bản đồ để ghim tọa độ.")
             }
         }
     }

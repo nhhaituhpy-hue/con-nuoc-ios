@@ -3,6 +3,7 @@ import SwiftData
 import PhotosUI
 import MapKit
 import UIKit
+import AVFoundation
 
 /// Staged new photo waiting to be saved to local storage when user saves the trip.
 private struct PendingCatchPhoto: Identifiable {
@@ -60,6 +61,8 @@ struct TripEditorView: View {
     @State private var showCamera: Bool = false
     @State private var showCoordinatePicker: Bool = false
     @State private var showCameraUnavailableAlert: Bool = false
+    @State private var showCameraDeniedAlert: Bool = false
+    @State private var showLocationDeniedAlert: Bool = false
 
     private let commonSpecies = [
         "Cá dìa", "Cá mú", "Cá hồng", "Cá bớp", "Cá chẽm",
@@ -263,7 +266,27 @@ struct TripEditorView: View {
             .alert("Thiết bị không hỗ trợ Camera", isPresented: $showCameraUnavailableAlert) {
                 Button("Đã hiểu", role: .cancel) {}
             } message: {
-                Text("Trình mô phỏng không có camera vật lý — bạn hãy dùng nút Chọn ảnh từ thư viện hoặc thử trực tiếp trên iPhone.")
+                Text("Thiết bị này không có camera khả dụng — bạn vẫn có thể chọn ảnh từ thư viện ảnh.")
+            }
+            .alert("Chưa cấp quyền Camera", isPresented: $showCameraDeniedAlert) {
+                Button("Để sau", role: .cancel) {}
+                Button("Mở Cài đặt") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            } message: {
+                Text("Vui lòng bật quyền Camera cho Fishing trong Cài đặt để chụp ảnh thành quả câu cá.")
+            }
+            .alert("Chưa cấp quyền Định vị GPS", isPresented: $showLocationDeniedAlert) {
+                Button("Để sau", role: .cancel) {}
+                Button("Mở Cài đặt") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            } message: {
+                Text("Bạn có thể bật quyền Định vị trong Cài đặt hoặc chạm trực tiếp lên bản đồ vệ tinh để ghim tọa độ.")
             }
         }
     }
@@ -422,6 +445,10 @@ struct TripEditorView: View {
 
                 Button {
                     Task {
+                        if locationManager.authorizationStatus == .denied || locationManager.authorizationStatus == .restricted {
+                            showLocationDeniedAlert = true
+                            return
+                        }
                         if let gps = await locationManager.requestCurrentCoordinate() {
                             coordinate = gps
                             selectedSpotID = nil
@@ -471,11 +498,7 @@ struct TripEditorView: View {
 
             HStack(spacing: 10) {
                 Button {
-                    if CameraPickerView.isCameraAvailable {
-                        showCamera = true
-                    } else {
-                        showCameraUnavailableAlert = true
-                    }
+                    handleCameraTap()
                 } label: {
                     Label("Chụp ảnh ngay", systemImage: "camera.shutter.button.fill")
                         .font(.system(size: 13.5, weight: .bold, design: .rounded))
@@ -709,6 +732,32 @@ struct TripEditorView: View {
             Text(title)
                 .font(.system(size: 15.5, weight: .bold, design: .rounded))
                 .foregroundStyle(AppTheme.primaryInk(for: scheme))
+        }
+    }
+
+    private func handleCameraTap() {
+        guard CameraPickerView.isCameraAvailable else {
+            showCameraUnavailableAlert = true
+            return
+        }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            showCamera = true
+        case .notDetermined:
+            Task {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                await MainActor.run {
+                    if granted {
+                        showCamera = true
+                    } else {
+                        showCameraDeniedAlert = true
+                    }
+                }
+            }
+        case .denied, .restricted:
+            showCameraDeniedAlert = true
+        @unknown default:
+            showCameraDeniedAlert = true
         }
     }
 

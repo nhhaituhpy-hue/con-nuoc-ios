@@ -14,18 +14,18 @@ app:
     - BITRISE_SCHEME: ConNuoc
       opts:
         is_expand: false
-    - BITRISE_DISTRIBUTION_METHOD: ad-hoc
+    - BITRISE_DISTRIBUTION_METHOD: app-store
       opts:
         is_expand: false
 
 workflows:
   ios_fast_ipa:
-    summary: Fast unsigned Fishing iOS IPA build (ready for Sideloadly / AltStore / SideStore).
-    description: Clones repository, builds unsigned Release Fishing app for iOS devices with iOS 26+ Liquid Glass SDK, verifies Assets.car and bundled animated Meteocons SVGs, and packages Fishing-unsigned.ipa.
+    summary: Fast unsigned Fishing iOS IPA build (App Store verified bundle, ready for Sideloadly / AltStore / SideStore).
+    description: Clones repository, builds unsigned Release Fishing app for iPhone & iPad with iOS 26+ Liquid Glass SDK, verifies Assets.car, PrivacyInfo.xcprivacy, Info.plist, and packages Fishing-unsigned.ipa.
     steps:
       - git-clone@8: {}
       - script@1:
-          title: Build unsigned Release .app & package Fishing-unsigned.ipa
+          title: Build unsigned Release .app & verify App Store compliance
           inputs:
             - content: |-
                 #!/usr/bin/env bash
@@ -50,10 +50,11 @@ workflows:
                 test -d "$APP_PATH"
                 test -f "$APP_PATH/Assets.car"
                 test -f "$APP_PATH/Info.plist"
-                test -f "$APP_PATH/clear-day-fill.svg"
-                test -f "$APP_PATH/tide-high-fill.svg"
-                test -f "$APP_PATH/moon-full-fill.svg"
+                test -f "$APP_PATH/PrivacyInfo.xcprivacy"
                 /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist"
+                /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+                /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+                /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$APP_PATH/Info.plist"
 
                 mkdir -p build/ipa/Payload
                 cp -R "$APP_PATH" build/ipa/Payload/
@@ -85,7 +86,7 @@ workflows:
       - deploy-to-bitrise-io@3: {}
 
   archive_release:
-    summary: Archive signed IPA for TestFlight / Ad-Hoc distribution.
+    summary: Archive signed IPA for TestFlight / App Store Connect distribution.
     steps:
       - git-clone@8: {}
       - xcode-archive@6:

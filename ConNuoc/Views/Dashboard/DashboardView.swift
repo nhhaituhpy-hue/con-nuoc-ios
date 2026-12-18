@@ -20,6 +20,7 @@ struct DashboardView: View {
 
     @State private var detailDate: Date = Date()
     @State private var showDetailSheet: Bool = false
+    @State private var showInfoSheet: Bool = false
 
     private let calendar = VietnameseLunarCalendar.vietnamCalendar
 
@@ -113,6 +114,18 @@ struct DashboardView: View {
                             .scrollHeaderCircle()
                         }
                         .buttonStyle(.plain)
+
+                        Button {
+                            showInfoSheet = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                .frame(width: 38, height: 38)
+                                .scrollHeaderCircle()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Thông tin & Quyền riêng tư")
                     }
                 }
                 .padding(.top, 4)
@@ -217,6 +230,12 @@ struct DashboardView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
+        }
+        .sheet(isPresented: $showInfoSheet) {
+            AppInfoSheet(weatherService: weatherService)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 

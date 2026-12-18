@@ -425,7 +425,9 @@ final class MarineWeatherService {
     // MARK: - Networking
 
     private func fetchWeather(latitude: Double, longitude: Double) async throws -> OpenMeteoForecastResponse {
-        var comps = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
+        guard var comps = URLComponents(string: "https://api.open-meteo.com/v1/forecast") else {
+            throw URLError(.badURL)
+        }
         comps.queryItems = [
             URLQueryItem(name: "latitude", value: String(format: "%.4f", latitude)),
             URLQueryItem(name: "longitude", value: String(format: "%.4f", longitude)),
@@ -435,7 +437,10 @@ final class MarineWeatherService {
             URLQueryItem(name: "forecast_days", value: "16"),
             URLQueryItem(name: "timezone", value: "Asia/Ho_Chi_Minh")
         ]
-        let (data, response) = try await session.data(from: comps.url!)
+        guard let url = comps.url else {
+            throw URLError(.badURL)
+        }
+        let (data, response) = try await session.data(from: url)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
@@ -443,7 +448,9 @@ final class MarineWeatherService {
     }
 
     private func fetchMarineSafe(latitude: Double, longitude: Double) async -> OpenMeteoMarineResponse? {
-        var comps = URLComponents(string: "https://marine-api.open-meteo.com/v1/marine")!
+        guard var comps = URLComponents(string: "https://marine-api.open-meteo.com/v1/marine") else {
+            return nil
+        }
         comps.queryItems = [
             URLQueryItem(name: "latitude", value: String(format: "%.4f", latitude)),
             URLQueryItem(name: "longitude", value: String(format: "%.4f", longitude)),
@@ -575,6 +582,14 @@ final class MarineWeatherService {
     }
 
     // MARK: - Local Cache Persistence
+
+    func clearCache() {
+        bundles.removeAll()
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(cachePrefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
 
     private func saveToDisk(bundle: MarineWeatherBundle, key: String) {
         if let data = try? JSONEncoder().encode(bundle) {

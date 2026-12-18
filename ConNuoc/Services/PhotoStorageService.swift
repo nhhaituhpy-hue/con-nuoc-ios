@@ -16,7 +16,8 @@ final class PhotoStorageService: @unchecked Sendable {
     }
 
     var photosDirectoryURL: URL {
-        let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? fileManager.temporaryDirectory
         return docs.appendingPathComponent("CatchPhotos", isDirectory: true)
     }
 

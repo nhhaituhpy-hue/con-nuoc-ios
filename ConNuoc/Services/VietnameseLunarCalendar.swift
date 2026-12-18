@@ -110,7 +110,9 @@ enum VietnameseLunarCalendar {
 
     static var vietnamCalendar: Calendar {
         var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? TimeZone(secondsFromGMT: 7 * 3600)!
+        cal.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh")
+            ?? TimeZone(secondsFromGMT: 7 * 3600)
+            ?? .current
         cal.firstWeekday = 2 // Monday first (matches Dribbble M-S layout)
         return cal
     }

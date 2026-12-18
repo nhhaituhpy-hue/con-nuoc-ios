@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import UIKit
 import SwiftData
 
 /// Interactive Satellite / Standard Map for Vũng Rô, Đầm Môn, user-pinned GPS spots, and logged trip locations.
@@ -26,6 +27,7 @@ struct SpotsMapView: View {
     @State private var selectedSpot: FishingSpot? = nil
     @State private var showAddSpotSheet: Bool = false
     @State private var showAddLocationSheet: Bool = false
+    @State private var showLocationDeniedAlert: Bool = false
 
     var body: some View {
         ZStack {
@@ -169,6 +171,10 @@ struct SpotsMapView: View {
                     Spacer()
                     Button {
                         Task {
+                            if locationManager.authorizationStatus == .denied || locationManager.authorizationStatus == .restricted {
+                                showLocationDeniedAlert = true
+                                return
+                            }
                             if let coord = await locationManager.requestCurrentCoordinate() {
                                 focus(on: coord, span: 0.02)
                             }
@@ -212,6 +218,16 @@ struct SpotsMapView: View {
                 focus(on: created.coordinate, span: 0.07)
             }
             .presentationCornerRadius(30)
+        }
+        .alert("Chưa cấp quyền Định vị GPS", isPresented: $showLocationDeniedAlert) {
+            Button("Để sau", role: .cancel) {}
+            Button("Mở Cài đặt") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        } message: {
+            Text("Vui lòng bật quyền Định vị cho Fishing trong Cài đặt để xem vị trí của bạn trên bản đồ.")
         }
     }
 

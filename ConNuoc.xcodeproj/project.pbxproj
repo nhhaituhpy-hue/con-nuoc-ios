@@ -31,6 +31,7 @@
 		172D9C92606ADDA590A4538D /* CalendarMonthGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0B56E9B12ABE8AF4CDFC7A /* CalendarMonthGrid.swift */; };
 		343A0D6E66CA7737EA984695 /* DayTideDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C07BE14A3C0AA5B6A5FAEA8 /* DayTideDetailSheet.swift */; };
 		8FE255051BC146123574EE22 /* FishingCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91DCB66C5B89DF8C13EF566 /* FishingCalendarView.swift */; };
+		2ADA5C37C2B40E263520D93B /* AppInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03879E659234A42131569030 /* AppInfoSheet.swift */; };
 		BE9C7053686AFA93A9872951 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4D42BD4DC1B837970F857 /* DashboardView.swift */; };
 		DFB9CB243606B7D1CAF53535 /* TripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDAE4EE6BF2224BFEB909582 /* TripDetailView.swift */; };
 		AAE7A6B02976D8193E02C1A9 /* TripHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A867F2EB0C0E3FEA8D54D3C7 /* TripHistoryView.swift */; };
@@ -40,44 +41,15 @@
 		4BDC6CC6DB8AE5068C83D81D /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165C3FABFEA023C4B723B88E /* CameraPickerView.swift */; };
 		94C812CEF2ED180A67AFCA26 /* SpotCoordinatePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B339F683635ED7D8BDD9BD8 /* SpotCoordinatePickerView.swift */; };
 		F62BB3DE98887AADA509E954 /* TripEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6D51F1C1E57F8CA768B4A39 /* TripEditorView.swift */; };
-		CDDA28590433DB83A0EA118E /* barometer-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 9AEDC08D636CA2442A2037C4 /* barometer-fill.svg */; };
-		0679371B3C8F08B61B7B8C71 /* clear-day-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = A525D211BA76E0BA72AB1065 /* clear-day-fill.svg */; };
-		D2DD5A10312CE763431074DC /* clear-night-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = FD468351C579166961578BF9 /* clear-night-fill.svg */; };
-		0A9900BB89F072C9F4B8EAD5 /* compass-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 70B88EFD84E3302D16B638F3 /* compass-fill.svg */; };
-		9FEEAF28C85347DB07137406 /* drizzle-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 819CED434448C7FBA556F419 /* drizzle-fill.svg */; };
-		9BD16423F59384B56BE0428C /* extreme-rain-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = F524C638577E5F36A5B4977E /* extreme-rain-fill.svg */; };
-		D95B44539C69B4DE7464B7E0 /* fog-day-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = CF793CA4CD0D44D3D60E78E9 /* fog-day-fill.svg */; };
-		913C6E9F92628EF825CD04EF /* moon-first-quarter-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = BFFF983FDFEB844964780778 /* moon-first-quarter-fill.svg */; };
-		2605AD7881EF2B554622C296 /* moon-full-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 8FF1DAA5CE73B7903ED8B01E /* moon-full-fill.svg */; };
-		8CEE10CA015598C64E3446AE /* moon-last-quarter-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 2572EB06C4109241A3122D58 /* moon-last-quarter-fill.svg */; };
-		7DEB67DECA06CCE1FABE500B /* moon-new-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 5F741A2CFC0091F315D862E2 /* moon-new-fill.svg */; };
-		AE1F99CF8A719DB08AC6AB4F /* moon-waning-crescent-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = B71EB9AAF29890C780146CD3 /* moon-waning-crescent-fill.svg */; };
-		B86F234BFDB82C456BF96458 /* moon-waning-gibbous-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = A0DB3E91AB0E15C9D1DF295B /* moon-waning-gibbous-fill.svg */; };
-		0A3066BFFC962C65F209778D /* moon-waxing-crescent-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = D69820759CD2973202BD38B1 /* moon-waxing-crescent-fill.svg */; };
-		AD0EF672B50D30625B9B81E8 /* moon-waxing-gibbous-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 8F41568C4B7073B0F549DB2D /* moon-waxing-gibbous-fill.svg */; };
-		34F8C11942BE8519677E0DB1 /* overcast-day-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = E831B6EE7A722CD39CD04E6E /* overcast-day-fill.svg */; };
-		986E1A66E17E0C3A8B833506 /* overcast-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = B8F790BFEB7E5EC44FAEC515 /* overcast-fill.svg */; };
-		CE5F23827718FA00D92F06EC /* partly-cloudy-day-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = CA0BEFC653541DBDFB12D475 /* partly-cloudy-day-fill.svg */; };
-		EABE6E6FCF77DB408140F46B /* partly-cloudy-day-rain-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = E25F472A8094D1455EDA9D1E /* partly-cloudy-day-rain-fill.svg */; };
-		09E6DB0C67757E7219AB1607 /* partly-cloudy-night-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = E2368AB8EFFA725DC97A013B /* partly-cloudy-night-fill.svg */; };
-		55017BE77633244949C61A24 /* rain-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 0FE6E4F4283AB689E5ED110D /* rain-fill.svg */; };
-		82EE632F28BF21048AF71837 /* raindrops-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 2FFB4F760FC4F1920CD7D277 /* raindrops-fill.svg */; };
-		3B87DAA9DCAA81288FC9CABD /* sunrise-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 2E26C7A1084835638BFDE212 /* sunrise-fill.svg */; };
-		0F5237768BB6D69E5C90FB2F /* sunset-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = BF0EDF8AF638148E5DCB5ECC /* sunset-fill.svg */; };
-		E39954AEF73E590DE25B11B8 /* thermometer-water-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = E8660B31A4AAEC37DE07516A /* thermometer-water-fill.svg */; };
-		1D9C779447B86AE3A1D6F2CF /* thunderstorms-day-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 648F675685DF7427ADF81DE2 /* thunderstorms-day-fill.svg */; };
-		0454D4DE92D4AB5A41B81499 /* thunderstorms-night-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 12E751EA03D8A1ED2B00EFEC /* thunderstorms-night-fill.svg */; };
-		342FE9AC0BC05305AF3E2A1E /* tide-high-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 5E76E80F0A535F69D2B6D841 /* tide-high-fill.svg */; };
-		6674025F71A38356AF2BE47D /* tide-low-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 1C0317639C340CCBA24549BB /* tide-low-fill.svg */; };
-		5A73A95751C7A94BF426169E /* wind-alert-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 30B9C566E8D68252104BB38A /* wind-alert-fill.svg */; };
-		2D39A167D34FB8B85F0B1FCE /* wind-fill.svg in Resources */ = {isa = PBXBuildFile; fileRef = 88682C5AB9A6D161D7089C76 /* wind-fill.svg */; };
 		B08C37AD2C138F78D384947F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1BE0E512F0DADBD54C3042FC /* Assets.xcassets */; };
+		9AB6F0E6F5614E82D5EC6D6F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A7C330D606FF09E443AC6E05 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		6E8DA60E00927AB203E4EF65 /* ConNuoc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ConNuoc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1BE0E512F0DADBD54C3042FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		30FE55748BFCC77C46B41CB5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A7C330D606FF09E443AC6E05 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		33CB89089B70758B5A44EA28 /* ConNuocApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConNuocApp.swift; sourceTree = "<group>"; };
 		C4683961403493D12DCE4861 /* AnimatedIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedIcons.swift; sourceTree = "<group>"; };
 		ED208BA9155290B5F7E0D5F8 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
@@ -102,6 +74,7 @@
 		FB0B56E9B12ABE8AF4CDFC7A /* CalendarMonthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarMonthGrid.swift; sourceTree = "<group>"; };
 		7C07BE14A3C0AA5B6A5FAEA8 /* DayTideDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTideDetailSheet.swift; sourceTree = "<group>"; };
 		C91DCB66C5B89DF8C13EF566 /* FishingCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingCalendarView.swift; sourceTree = "<group>"; };
+		03879E659234A42131569030 /* AppInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoSheet.swift; sourceTree = "<group>"; };
 		59F4D42BD4DC1B837970F857 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		EDAE4EE6BF2224BFEB909582 /* TripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailView.swift; sourceTree = "<group>"; };
 		A867F2EB0C0E3FEA8D54D3C7 /* TripHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistoryView.swift; sourceTree = "<group>"; };
@@ -111,37 +84,6 @@
 		165C3FABFEA023C4B723B88E /* CameraPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerView.swift; sourceTree = "<group>"; };
 		8B339F683635ED7D8BDD9BD8 /* SpotCoordinatePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotCoordinatePickerView.swift; sourceTree = "<group>"; };
 		E6D51F1C1E57F8CA768B4A39 /* TripEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditorView.swift; sourceTree = "<group>"; };
-		9AEDC08D636CA2442A2037C4 /* barometer-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "barometer-fill.svg"; sourceTree = "<group>"; };
-		A525D211BA76E0BA72AB1065 /* clear-day-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "clear-day-fill.svg"; sourceTree = "<group>"; };
-		FD468351C579166961578BF9 /* clear-night-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "clear-night-fill.svg"; sourceTree = "<group>"; };
-		70B88EFD84E3302D16B638F3 /* compass-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "compass-fill.svg"; sourceTree = "<group>"; };
-		819CED434448C7FBA556F419 /* drizzle-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "drizzle-fill.svg"; sourceTree = "<group>"; };
-		F524C638577E5F36A5B4977E /* extreme-rain-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "extreme-rain-fill.svg"; sourceTree = "<group>"; };
-		CF793CA4CD0D44D3D60E78E9 /* fog-day-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "fog-day-fill.svg"; sourceTree = "<group>"; };
-		BFFF983FDFEB844964780778 /* moon-first-quarter-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-first-quarter-fill.svg"; sourceTree = "<group>"; };
-		8FF1DAA5CE73B7903ED8B01E /* moon-full-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-full-fill.svg"; sourceTree = "<group>"; };
-		2572EB06C4109241A3122D58 /* moon-last-quarter-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-last-quarter-fill.svg"; sourceTree = "<group>"; };
-		5F741A2CFC0091F315D862E2 /* moon-new-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-new-fill.svg"; sourceTree = "<group>"; };
-		B71EB9AAF29890C780146CD3 /* moon-waning-crescent-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-waning-crescent-fill.svg"; sourceTree = "<group>"; };
-		A0DB3E91AB0E15C9D1DF295B /* moon-waning-gibbous-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-waning-gibbous-fill.svg"; sourceTree = "<group>"; };
-		D69820759CD2973202BD38B1 /* moon-waxing-crescent-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-waxing-crescent-fill.svg"; sourceTree = "<group>"; };
-		8F41568C4B7073B0F549DB2D /* moon-waxing-gibbous-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "moon-waxing-gibbous-fill.svg"; sourceTree = "<group>"; };
-		E831B6EE7A722CD39CD04E6E /* overcast-day-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "overcast-day-fill.svg"; sourceTree = "<group>"; };
-		B8F790BFEB7E5EC44FAEC515 /* overcast-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "overcast-fill.svg"; sourceTree = "<group>"; };
-		CA0BEFC653541DBDFB12D475 /* partly-cloudy-day-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "partly-cloudy-day-fill.svg"; sourceTree = "<group>"; };
-		E25F472A8094D1455EDA9D1E /* partly-cloudy-day-rain-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "partly-cloudy-day-rain-fill.svg"; sourceTree = "<group>"; };
-		E2368AB8EFFA725DC97A013B /* partly-cloudy-night-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "partly-cloudy-night-fill.svg"; sourceTree = "<group>"; };
-		0FE6E4F4283AB689E5ED110D /* rain-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "rain-fill.svg"; sourceTree = "<group>"; };
-		2FFB4F760FC4F1920CD7D277 /* raindrops-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "raindrops-fill.svg"; sourceTree = "<group>"; };
-		2E26C7A1084835638BFDE212 /* sunrise-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "sunrise-fill.svg"; sourceTree = "<group>"; };
-		BF0EDF8AF638148E5DCB5ECC /* sunset-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "sunset-fill.svg"; sourceTree = "<group>"; };
-		E8660B31A4AAEC37DE07516A /* thermometer-water-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "thermometer-water-fill.svg"; sourceTree = "<group>"; };
-		648F675685DF7427ADF81DE2 /* thunderstorms-day-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "thunderstorms-day-fill.svg"; sourceTree = "<group>"; };
-		12E751EA03D8A1ED2B00EFEC /* thunderstorms-night-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "thunderstorms-night-fill.svg"; sourceTree = "<group>"; };
-		5E76E80F0A535F69D2B6D841 /* tide-high-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "tide-high-fill.svg"; sourceTree = "<group>"; };
-		1C0317639C340CCBA24549BB /* tide-low-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "tide-low-fill.svg"; sourceTree = "<group>"; };
-		30B9C566E8D68252104BB38A /* wind-alert-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "wind-alert-fill.svg"; sourceTree = "<group>"; };
-		88682C5AB9A6D161D7089C76 /* wind-fill.svg */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "wind-fill.svg"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -176,12 +118,12 @@
 			children = (
 				A7B3CD11B6C64488C6F0E64D /* DesignSystem */,
 				722BFE525231F20D57620DD2 /* Models */,
-				ABB3E1589D8512422C340522 /* Resources */,
 				D919131C1252D500963BE5ED /* Services */,
 				C1A59E55D16A475707AD1C01 /* Views */,
 				1BE0E512F0DADBD54C3042FC /* Assets.xcassets */,
 				33CB89089B70758B5A44EA28 /* ConNuocApp.swift */,
 				30FE55748BFCC77C46B41CB5 /* Info.plist */,
+				A7C330D606FF09E443AC6E05 /* PrivacyInfo.xcprivacy */,
 			);
 			path = ConNuoc;
 			sourceTree = "<group>";
@@ -212,52 +154,6 @@
 				967BE2451A251C98944310E4 /* FishingTrip.swift */,
 			);
 			path = Models;
-			sourceTree = "<group>";
-		};
-		ABB3E1589D8512422C340522 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				23C89C698E504615467D5029 /* Meteocons */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		23C89C698E504615467D5029 /* Meteocons */ = {
-			isa = PBXGroup;
-			children = (
-				9AEDC08D636CA2442A2037C4 /* barometer-fill.svg */,
-				A525D211BA76E0BA72AB1065 /* clear-day-fill.svg */,
-				FD468351C579166961578BF9 /* clear-night-fill.svg */,
-				70B88EFD84E3302D16B638F3 /* compass-fill.svg */,
-				819CED434448C7FBA556F419 /* drizzle-fill.svg */,
-				F524C638577E5F36A5B4977E /* extreme-rain-fill.svg */,
-				CF793CA4CD0D44D3D60E78E9 /* fog-day-fill.svg */,
-				BFFF983FDFEB844964780778 /* moon-first-quarter-fill.svg */,
-				8FF1DAA5CE73B7903ED8B01E /* moon-full-fill.svg */,
-				2572EB06C4109241A3122D58 /* moon-last-quarter-fill.svg */,
-				5F741A2CFC0091F315D862E2 /* moon-new-fill.svg */,
-				B71EB9AAF29890C780146CD3 /* moon-waning-crescent-fill.svg */,
-				A0DB3E91AB0E15C9D1DF295B /* moon-waning-gibbous-fill.svg */,
-				D69820759CD2973202BD38B1 /* moon-waxing-crescent-fill.svg */,
-				8F41568C4B7073B0F549DB2D /* moon-waxing-gibbous-fill.svg */,
-				E831B6EE7A722CD39CD04E6E /* overcast-day-fill.svg */,
-				B8F790BFEB7E5EC44FAEC515 /* overcast-fill.svg */,
-				CA0BEFC653541DBDFB12D475 /* partly-cloudy-day-fill.svg */,
-				E25F472A8094D1455EDA9D1E /* partly-cloudy-day-rain-fill.svg */,
-				E2368AB8EFFA725DC97A013B /* partly-cloudy-night-fill.svg */,
-				0FE6E4F4283AB689E5ED110D /* rain-fill.svg */,
-				2FFB4F760FC4F1920CD7D277 /* raindrops-fill.svg */,
-				2E26C7A1084835638BFDE212 /* sunrise-fill.svg */,
-				BF0EDF8AF638148E5DCB5ECC /* sunset-fill.svg */,
-				E8660B31A4AAEC37DE07516A /* thermometer-water-fill.svg */,
-				648F675685DF7427ADF81DE2 /* thunderstorms-day-fill.svg */,
-				12E751EA03D8A1ED2B00EFEC /* thunderstorms-night-fill.svg */,
-				5E76E80F0A535F69D2B6D841 /* tide-high-fill.svg */,
-				1C0317639C340CCBA24549BB /* tide-low-fill.svg */,
-				30B9C566E8D68252104BB38A /* wind-alert-fill.svg */,
-				88682C5AB9A6D161D7089C76 /* wind-fill.svg */,
-			);
-			path = Meteocons;
 			sourceTree = "<group>";
 		};
 		D919131C1252D500963BE5ED /* Services */ = {
@@ -299,6 +195,7 @@
 		F616E1E8C2C0B06E78E91ABB /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
+				03879E659234A42131569030 /* AppInfoSheet.swift */,
 				59F4D42BD4DC1B837970F857 /* DashboardView.swift */,
 			);
 			path = Dashboard;
@@ -392,37 +289,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B08C37AD2C138F78D384947F /* Assets.xcassets in Resources */,
-				CDDA28590433DB83A0EA118E /* barometer-fill.svg in Resources */,
-				0679371B3C8F08B61B7B8C71 /* clear-day-fill.svg in Resources */,
-				D2DD5A10312CE763431074DC /* clear-night-fill.svg in Resources */,
-				0A9900BB89F072C9F4B8EAD5 /* compass-fill.svg in Resources */,
-				9FEEAF28C85347DB07137406 /* drizzle-fill.svg in Resources */,
-				9BD16423F59384B56BE0428C /* extreme-rain-fill.svg in Resources */,
-				D95B44539C69B4DE7464B7E0 /* fog-day-fill.svg in Resources */,
-				913C6E9F92628EF825CD04EF /* moon-first-quarter-fill.svg in Resources */,
-				2605AD7881EF2B554622C296 /* moon-full-fill.svg in Resources */,
-				8CEE10CA015598C64E3446AE /* moon-last-quarter-fill.svg in Resources */,
-				7DEB67DECA06CCE1FABE500B /* moon-new-fill.svg in Resources */,
-				AE1F99CF8A719DB08AC6AB4F /* moon-waning-crescent-fill.svg in Resources */,
-				B86F234BFDB82C456BF96458 /* moon-waning-gibbous-fill.svg in Resources */,
-				0A3066BFFC962C65F209778D /* moon-waxing-crescent-fill.svg in Resources */,
-				AD0EF672B50D30625B9B81E8 /* moon-waxing-gibbous-fill.svg in Resources */,
-				34F8C11942BE8519677E0DB1 /* overcast-day-fill.svg in Resources */,
-				986E1A66E17E0C3A8B833506 /* overcast-fill.svg in Resources */,
-				CE5F23827718FA00D92F06EC /* partly-cloudy-day-fill.svg in Resources */,
-				EABE6E6FCF77DB408140F46B /* partly-cloudy-day-rain-fill.svg in Resources */,
-				09E6DB0C67757E7219AB1607 /* partly-cloudy-night-fill.svg in Resources */,
-				55017BE77633244949C61A24 /* rain-fill.svg in Resources */,
-				82EE632F28BF21048AF71837 /* raindrops-fill.svg in Resources */,
-				3B87DAA9DCAA81288FC9CABD /* sunrise-fill.svg in Resources */,
-				0F5237768BB6D69E5C90FB2F /* sunset-fill.svg in Resources */,
-				E39954AEF73E590DE25B11B8 /* thermometer-water-fill.svg in Resources */,
-				1D9C779447B86AE3A1D6F2CF /* thunderstorms-day-fill.svg in Resources */,
-				0454D4DE92D4AB5A41B81499 /* thunderstorms-night-fill.svg in Resources */,
-				342FE9AC0BC05305AF3E2A1E /* tide-high-fill.svg in Resources */,
-				6674025F71A38356AF2BE47D /* tide-low-fill.svg in Resources */,
-				5A73A95751C7A94BF426169E /* wind-alert-fill.svg in Resources */,
-				2D39A167D34FB8B85F0B1FCE /* wind-fill.svg in Resources */,
+				9AB6F0E6F5614E82D5EC6D6F /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,6 +324,7 @@
 				172D9C92606ADDA590A4538D /* CalendarMonthGrid.swift in Sources */,
 				343A0D6E66CA7737EA984695 /* DayTideDetailSheet.swift in Sources */,
 				8FE255051BC146123574EE22 /* FishingCalendarView.swift in Sources */,
+				2ADA5C37C2B40E263520D93B /* AppInfoSheet.swift in Sources */,
 				BE9C7053686AFA93A9872951 /* DashboardView.swift in Sources */,
 				DFB9CB243606B7D1CAF53535 /* TripDetailView.swift in Sources */,
 				AAE7A6B02976D8193E02C1A9 /* TripHistoryView.swift in Sources */,
@@ -515,7 +383,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -525,7 +393,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.3;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -541,7 +409,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -551,7 +419,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.3;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
