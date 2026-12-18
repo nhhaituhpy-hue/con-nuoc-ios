@@ -31,61 +31,44 @@ enum AppTab: Int, CaseIterable, Identifiable {
 /// and crisp Apple SF Symbols with native `.symbolEffect(.bounce)` micro-interactions.
 struct FloatingGlassTabBar: View {
     @Binding var selectedTab: AppTab
-    var onAddTrip: () -> Void
 
     @Namespace private var pillNamespace
 
     var body: some View {
-        LiquidGlassGroup(spacing: 10) {
-            HStack(spacing: 10) {
-                // Main Dark Liquid Glass Dock
-                HStack(spacing: 4) {
-                    ForEach(AppTab.allCases) { tab in
-                        let isSelected = selectedTab == tab
-                        Button {
-                            selectedTab = tab
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: tab.symbolName)
-                                    .font(.system(size: 15.5, weight: .semibold))
-                                    .symbolEffect(.bounce.up.byLayer, value: isSelected)
+        HStack(spacing: 4) {
+            ForEach(AppTab.allCases) { tab in
+                let isSelected = selectedTab == tab
+                Button {
+                    selectedTab = tab
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: tab.symbolName)
+                            .font(.system(size: 16, weight: .semibold))
+                            .symbolEffect(.bounce.up.byLayer, value: isSelected)
 
-                                if isSelected {
-                                    Text(tab.title)
-                                        .font(.system(size: 12.5, weight: .semibold, design: .rounded))
-                                        .lineLimit(1)
-                                        .fixedSize()
-                                }
-                            }
-                            .foregroundStyle(isSelected ? AppTheme.obsidian : Color.white.opacity(0.78))
-                            .padding(.horizontal, isSelected ? 14 : 13)
-                            .padding(.vertical, 11)
-                            .background {
-                                if isSelected {
-                                    Capsule()
-                                        .fill(Color.white)
-                                        .matchedGeometryEffect(id: "ActiveTabPill", in: pillNamespace)
-                                }
-                            }
+                        if isSelected {
+                            Text(tab.title)
+                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .lineLimit(1)
+                                .fixedSize()
                         }
-                        .buttonStyle(.plain)
+                    }
+                    .foregroundStyle(isSelected ? AppTheme.obsidian : Color.white.opacity(0.78))
+                    .padding(.horizontal, isSelected ? 16 : 15)
+                    .padding(.vertical, 11)
+                    .background {
+                        if isSelected {
+                            Capsule()
+                                .fill(Color.white)
+                                .matchedGeometryEffect(id: "ActiveTabPill", in: pillNamespace)
+                        }
                     }
                 }
-                .padding(6)
-                .liquidGlassCapsule(interactive: true, isDarkDock: true)
-
-                // Separate Floating Quick-Add Trip Glass Button
-                Button(action: onAddTrip) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 52, height: 52)
-                        .liquidGlassCircle(tint: AppTheme.primeGreenDeep, interactive: true)
-                }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Tạo chuyến đi câu mới")
             }
         }
+        .padding(6)
+        .liquidGlassCapsule(interactive: true, isDarkDock: true)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }

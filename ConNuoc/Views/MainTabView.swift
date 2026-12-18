@@ -119,9 +119,7 @@ struct MainTabView: View {
                     get: { selectedTab },
                     set: { switchTab($0) }
                 )
-            ) {
-                tripComposerContext = TripComposerContext(date: Date(), spot: nil)
-            }
+            )
         }
         .sensoryFeedback(.selection, trigger: selectedTab)
         .onAppear {
