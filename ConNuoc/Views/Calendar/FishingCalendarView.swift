@@ -108,11 +108,13 @@ struct FishingCalendarView: View {
                                 if !showSearchBar { searchText = "" }
                             }
                         } label: {
-                            ChromeToggleIcon(
+                            StatefulToggleSymbol(
                                 isActive: showSearchBar,
-                                activeIcon: .searchX,
-                                inactiveIcon: .search,
-                                size: 21
+                                activeSymbol: "xmark",
+                                inactiveSymbol: "magnifyingglass",
+                                activeTint: AppTheme.primaryInk(for: scheme),
+                                inactiveTint: AppTheme.primaryInk(for: scheme),
+                                size: 16
                             )
                             .frame(width: 44, height: 44)
                             .scrollHeaderCircle()
@@ -122,7 +124,9 @@ struct FishingCalendarView: View {
                         Button {
                             onCreateTripForDate(selectedDate)
                         } label: {
-                            ChromeIconView(icon: .calendarPlus, size: 21, motion: .none)
+                            Image(systemName: "plus")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
                                 .frame(width: 44, height: 44)
                                 .scrollHeaderCircle()
                         }

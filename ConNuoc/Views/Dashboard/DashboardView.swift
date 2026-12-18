@@ -104,10 +104,10 @@ struct DashboardView: View {
                             let isRefreshing = activeLocation.map {
                                 weatherService.isLoading(latitude: $0.latitude, longitude: $0.longitude)
                             } ?? false
-                            ChromeRefreshIcon(
+                            StatefulRefreshIcon(
                                 isLoading: isRefreshing,
                                 isOffline: weatherService.isOfflineFallback,
-                                size: 18
+                                size: 15
                             )
                             .frame(width: 38, height: 38)
                             .scrollHeaderCircle()

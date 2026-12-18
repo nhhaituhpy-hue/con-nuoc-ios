@@ -67,109 +67,76 @@ struct ChromeIconView: View {
     }
 }
 
-// MARK: - 2. Unified Stateful Chrome Action Icons (Never Abruptly Swap to Unrelated Icons!)
+// MARK: - 2. Native Apple SF Symbols Stateful Action Icons (120fps Hardware Vector Morph & Smooth Rotate)
 
-/// Unified Refresh icon that stays `chrome-refresh` across ALL states:
-/// - Idle: crisp static 3D Chrome refresh arrow
-/// - Loading: smoothly rotates the SAME `chrome-refresh` icon 360° with an orbiting rim halo
-/// - Offline: keeps `chrome-refresh` with a subtle amber corner indicator dot
-struct ChromeRefreshIcon: View {
+/// Native Apple SF Symbol Refresh icon:
+/// - Smoothly accelerates, rotates continuously while loading, and glides to a complete 360° stop (zero snap-back!).
+/// - Keeps the exact same `arrow.clockwise` glyph across Idle / Loading / Offline states (subtle amber dot when offline).
+struct StatefulRefreshIcon: View {
+    @Environment(\.colorScheme) private var scheme
     let isLoading: Bool
     var isOffline: Bool = false
-    var size: CGFloat = 19
+    var size: CGFloat = 15
 
     var body: some View {
-        ZStack {
-            if isLoading {
-                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                    let angle = (context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.05) / 1.05) * 360.0
-                    ZStack {
-                        Circle()
-                            .trim(from: 0.08, to: 0.78)
-                            .stroke(
-                                AngularGradient(
-                                    colors: [AppTheme.oceanBlue.opacity(0.08), AppTheme.oceanBlue, AppTheme.primeGreen],
-                                    center: .center
-                                ),
-                                style: StrokeStyle(lineWidth: 2, lineCap: .round)
-                            )
-                            .frame(width: size + 12, height: size + 12)
-                            .rotationEffect(.degrees(angle))
-
-                        ChromeIconView(icon: .refresh, size: size)
-                            .rotationEffect(.degrees(angle))
-                    }
-                }
+        Group {
+            if #available(iOS 18.0, *) {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(isLoading ? AppTheme.oceanBlue : AppTheme.primaryInk(for: scheme))
+                    .symbolEffect(.rotate.byLayer, options: .repeat(.continuous), isActive: isLoading)
             } else {
-                ChromeIconView(icon: .refresh, size: size)
-                    .overlay(alignment: .topTrailing) {
-                        if isOffline {
-                            Circle()
-                                .fill(AppTheme.midAmber)
-                                .frame(width: 7, height: 7)
-                                .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.2))
-                                .offset(x: 3, y: -3)
-                        }
-                    }
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(isLoading ? AppTheme.oceanBlue : AppTheme.primaryInk(for: scheme))
+                    .symbolEffect(.pulse, isActive: isLoading)
             }
         }
-        .frame(width: size + 12, height: size + 12)
+        .overlay(alignment: .topTrailing) {
+            if isOffline && !isLoading {
+                Circle()
+                    .fill(AppTheme.midAmber)
+                    .frame(width: 6.5, height: 6.5)
+                    .overlay(Circle().strokeBorder(AppTheme.cardSurface(for: scheme), lineWidth: 1.2))
+                    .offset(x: 4, y: -4)
+            }
+        }
     }
 }
 
-/// Unified GPS Locate icon that stays `chrome-navigation` across ALL states:
-/// - Idle: crisp 3D Chrome navigation arrow
-/// - Locating: pulsing ocean-blue radar rings radiating around the SAME `chrome-navigation` icon
-struct ChromeGPSIcon: View {
+/// Native Apple Maps-style GPS Locate symbol:
+/// - Smoothly morphs `location` <-> `location.fill` with native `.symbolEffect(.replace)` and gentle pulse while locating.
+struct StatefulGPSIcon: View {
     let isLocating: Bool
-    var size: CGFloat = 20
-    var ringColor: Color = AppTheme.oceanBlue
+    var size: CGFloat = 15
+    var tint: Color = AppTheme.oceanBlue
 
     var body: some View {
-        ZStack {
-            if isLocating {
-                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
-                    let t = context.date.timeIntervalSinceReferenceDate
-                    let p1 = t.truncatingRemainder(dividingBy: 1.3) / 1.3
-                    let p2 = (t + 0.65).truncatingRemainder(dividingBy: 1.3) / 1.3
-                    ZStack {
-                        Circle()
-                            .stroke(ringColor.opacity(max(0, 1.0 - p1) * 0.65), lineWidth: 1.8)
-                            .frame(width: size + 14 * p1, height: size + 14 * p1)
-                        Circle()
-                            .stroke(ringColor.opacity(max(0, 1.0 - p2) * 0.65), lineWidth: 1.8)
-                            .frame(width: size + 14 * p2, height: size + 14 * p2)
-                        ChromeIconView(icon: .navigation, size: size)
-                            .scaleEffect(1.0 + 0.06 * sin(t * 6.0))
-                    }
-                }
-            } else {
-                ChromeIconView(icon: .navigation, size: size)
-            }
-        }
-        .frame(width: size + 10, height: size + 10)
+        Image(systemName: isLocating ? "location.fill" : "location")
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(tint)
+            .contentTransition(.symbolEffect(.replace))
+            .symbolEffect(.pulse, isActive: isLocating)
     }
 }
 
-/// Unified Stateful Toggle between two matching 3D `withicons-chrome` sibling icons
-/// (e.g. `search` <-> `searchX`, `globe` <-> `map`, `star` <-> `starOff`) with smooth crossfade.
-struct ChromeToggleIcon: View {
+/// Native Apple SF Symbol stateful toggle with hardware-accelerated `.replace` morph & bounce
+/// (used for Search <-> Close, Satellite <-> Map, Star <-> Unstarred).
+struct StatefulToggleSymbol: View {
     let isActive: Bool
-    let activeIcon: ChromeIcon
-    let inactiveIcon: ChromeIcon
-    var size: CGFloat = 20
+    let activeSymbol: String
+    let inactiveSymbol: String
+    var activeTint: Color
+    var inactiveTint: Color
+    var size: CGFloat = 15.5
+    var bounceOnActivate: Bool = false
 
     var body: some View {
-        ZStack {
-            ChromeIconView(icon: inactiveIcon, size: size)
-                .opacity(isActive ? 0 : 1)
-                .scaleEffect(isActive ? 0.72 : 1.0)
-
-            ChromeIconView(icon: activeIcon, size: size)
-                .opacity(isActive ? 1 : 0)
-                .scaleEffect(isActive ? 1.0 : 0.72)
-        }
-        .animation(.easeOut(duration: 0.18), value: isActive)
+        Image(systemName: isActive ? activeSymbol : inactiveSymbol)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(isActive ? activeTint : inactiveTint)
+            .contentTransition(.symbolEffect(.replace))
+            .symbolEffect(.bounce, value: bounceOnActivate ? isActive : false)
     }
 }
 

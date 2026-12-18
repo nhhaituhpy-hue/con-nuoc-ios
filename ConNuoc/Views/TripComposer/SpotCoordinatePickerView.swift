@@ -78,11 +78,13 @@ struct SpotCoordinatePickerView: View {
                         Button {
                             useSatellite.toggle()
                         } label: {
-                            ChromeToggleIcon(
+                            StatefulToggleSymbol(
                                 isActive: useSatellite,
-                                activeIcon: .globe,
-                                inactiveIcon: .map,
-                                size: 21
+                                activeSymbol: "globe.asia.australia.fill",
+                                inactiveSymbol: "map",
+                                activeTint: AppTheme.primaryInk(for: scheme),
+                                inactiveTint: AppTheme.primaryInk(for: scheme),
+                                size: 16
                             )
                             .frame(width: 40, height: 40)
                             .liquidGlassCircle(interactive: true)
@@ -156,8 +158,8 @@ struct SpotCoordinatePickerView: View {
                                     }
                                 }
                             } label: {
-                                HStack(spacing: 4) {
-                                    ChromeGPSIcon(isLocating: locationManager.isLocating, size: 17, ringColor: AppTheme.oceanBlue)
+                                HStack(spacing: 6) {
+                                    StatefulGPSIcon(isLocating: locationManager.isLocating, size: 14, tint: AppTheme.oceanBlue)
                                     Text(locationManager.isLocating ? "Đang tìm..." : "GPS hiện tại")
                                 }
                                 .font(.system(size: 13.5, weight: .semibold, design: .rounded))

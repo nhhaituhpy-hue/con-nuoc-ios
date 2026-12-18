@@ -133,11 +133,13 @@ struct SpotsMapView: View {
                             Button {
                                 useSatellite.toggle()
                             } label: {
-                                ChromeToggleIcon(
+                                StatefulToggleSymbol(
                                     isActive: useSatellite,
-                                    activeIcon: .globe,
-                                    inactiveIcon: .map,
-                                    size: 21
+                                    activeSymbol: "globe.asia.australia.fill",
+                                    inactiveSymbol: "map",
+                                    activeTint: AppTheme.primaryInk(for: scheme),
+                                    inactiveTint: AppTheme.primaryInk(for: scheme),
+                                    size: 16
                                 )
                                 .frame(width: 40, height: 40)
                                 .liquidGlassCircle(interactive: true)
@@ -147,7 +149,9 @@ struct SpotsMapView: View {
                             Button {
                                 showAddSpotSheet = true
                             } label: {
-                                ChromeIconView(icon: .mapPinPlus, size: 21, motion: .sheen)
+                                Image(systemName: "mappin.and.ellipse")
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(.white)
                                     .frame(width: 40, height: 40)
                                     .liquidGlassCircle(tint: AppTheme.primeGreenDeep, interactive: true)
                             }
@@ -170,7 +174,7 @@ struct SpotsMapView: View {
                             }
                         }
                     } label: {
-                        ChromeGPSIcon(isLocating: locationManager.isLocating, size: 21)
+                        StatefulGPSIcon(isLocating: locationManager.isLocating, size: 16)
                             .frame(width: 44, height: 44)
                             .liquidGlassCircle(interactive: true)
                     }
@@ -281,11 +285,14 @@ struct SpotsMapView: View {
                     spot.isFavorite.toggle()
                     try? modelContext.save()
                 } label: {
-                    ChromeToggleIcon(
+                    StatefulToggleSymbol(
                         isActive: spot.isFavorite,
-                        activeIcon: .star,
-                        inactiveIcon: .starOff,
-                        size: 19
+                        activeSymbol: "star.fill",
+                        inactiveSymbol: "star",
+                        activeTint: AppTheme.midAmber,
+                        inactiveTint: AppTheme.secondaryInk(for: scheme),
+                        size: 15.5,
+                        bounceOnActivate: true
                     )
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))

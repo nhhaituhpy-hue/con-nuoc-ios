@@ -76,7 +76,9 @@ struct TripHistoryView: View {
                     Spacer()
 
                     Button(action: onCreateTrip) {
-                        ChromeIconView(icon: .calendarPlus, size: 22, motion: .none)
+                        Image(systemName: "plus")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
                             .frame(width: 44, height: 44)
                             .scrollHeaderCircle()
                     }

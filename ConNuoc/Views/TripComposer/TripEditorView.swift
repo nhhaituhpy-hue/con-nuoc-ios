@@ -428,8 +428,8 @@ struct TripEditorView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        ChromeGPSIcon(isLocating: locationManager.isLocating, size: 17, ringColor: .white)
+                    HStack(spacing: 6) {
+                        StatefulGPSIcon(isLocating: locationManager.isLocating, size: 14, tint: .white)
                         Text(locationManager.isLocating ? "Đang định vị..." : "Lấy GPS hiện tại")
                     }
                     .font(.system(size: 13, weight: .bold, design: .rounded))

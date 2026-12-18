@@ -49,10 +49,10 @@ struct PlannedDayWeatherCard: View {
 
                     if let onRefresh {
                         Button(action: onRefresh) {
-                            ChromeRefreshIcon(
+                            StatefulRefreshIcon(
                                 isLoading: isLoading,
                                 isOffline: isOffline,
-                                size: 17
+                                size: 14
                             )
                             .frame(width: 34, height: 34)
                             .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
@@ -60,7 +60,7 @@ struct PlannedDayWeatherCard: View {
                         .buttonStyle(.plain)
                         .disabled(isLoading)
                     } else if isLoading {
-                        ChromeRefreshIcon(isLoading: true, isOffline: false, size: 17)
+                        StatefulRefreshIcon(isLoading: true, isOffline: false, size: 14)
                             .frame(width: 34, height: 34)
                             .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
                     }
