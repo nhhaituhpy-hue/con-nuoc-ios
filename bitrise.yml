@@ -1,0 +1,90 @@
+format_version: "26"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.3.x
+
+app:
+  envs:
+    - BITRISE_PROJECT_PATH: ConNuoc.xcodeproj
+      opts:
+        is_expand: false
+    - BITRISE_SCHEME: ConNuoc
+      opts:
+        is_expand: false
+    - BITRISE_DISTRIBUTION_METHOD: ad-hoc
+      opts:
+        is_expand: false
+
+workflows:
+  ios_fast_ipa:
+    summary: Fast unsigned iOS IPA build (ready for Sideloadly / AltStore / TrollStore).
+    description: Clones repository, builds unsigned Release ConNuoc.app for iOS devices with iOS 26+ Liquid Glass SDK, verifies Assets.car, and packages ConNuoc-unsigned.ipa.
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Build unsigned Release .app & package ConNuoc-unsigned.ipa
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                xcodebuild -version
+                swift --version
+
+                xcodebuild \
+                  -project "$BITRISE_PROJECT_PATH" \
+                  -scheme "$BITRISE_SCHEME" \
+                  -configuration Release \
+                  -sdk iphoneos \
+                  -destination "generic/platform=iOS" \
+                  -derivedDataPath build/DerivedData \
+                  CODE_SIGNING_ALLOWED=NO \
+                  CODE_SIGNING_REQUIRED=NO \
+                  CODE_SIGN_IDENTITY="" \
+                  DEVELOPMENT_TEAM="" \
+                  build
+
+                APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/ConNuoc.app"
+                test -d "$APP_PATH"
+                test -f "$APP_PATH/Assets.car"
+                test -f "$APP_PATH/Info.plist"
+
+                mkdir -p build/ipa/Payload
+                cp -R "$APP_PATH" build/ipa/Payload/
+                (cd build/ipa && zip -qry "$BITRISE_DEPLOY_DIR/ConNuoc-unsigned.ipa" Payload)
+                ls -lh "$BITRISE_DEPLOY_DIR/ConNuoc-unsigned.ipa"
+      - deploy-to-bitrise-io@3: {}
+
+  build_simulator:
+    summary: Build ConNuoc for iOS Simulator.
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Build for iOS Simulator
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                xcodebuild \
+                  -project "$BITRISE_PROJECT_PATH" \
+                  -scheme "$BITRISE_SCHEME" \
+                  -configuration Debug \
+                  -sdk iphonesimulator \
+                  -destination "generic/platform=iOS Simulator" \
+                  CODE_SIGNING_ALLOWED=NO \
+                  build
+      - deploy-to-bitrise-io@3: {}
+
+  archive_release:
+    summary: Archive signed IPA for TestFlight / Ad-Hoc distribution.
+    steps:
+      - git-clone@8: {}
+      - xcode-archive@6:
+          inputs:
+            - project_path: $BITRISE_PROJECT_PATH
+            - scheme: $BITRISE_SCHEME
+            - distribution_method: $BITRISE_DISTRIBUTION_METHOD
+            - automatic_code_signing: api-key
+      - deploy-to-bitrise-io@3: {}

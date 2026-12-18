@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		26FF77F9877F4DCC4A8656D6 /* ConNuocApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CB89089B70758B5A44EA28 /* ConNuocApp.swift */; };
+		69EE2DBB28C872C21B1C2CE0 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED208BA9155290B5F7E0D5F8 /* AppTheme.swift */; };
+		5A6C1CD2CE5B7999D5CF360F /* BentoMetricCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278FDFBDF01E601ADEB06962 /* BentoMetricCard.swift */; };
+		F6804119C50CF3A4192DA69C /* FloatingGlassTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430DC2B6C6BAEEDA3B579684 /* FloatingGlassTabBar.swift */; };
+		E16EB76AC8662DE89FA93AF7 /* LiquidGlassModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077E69D01E9F7121E20FD3DC /* LiquidGlassModifiers.swift */; };
+		4B8EE638952383587755B432 /* LocationPickerPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4585ED73E186429E36F0EF0 /* LocationPickerPill.swift */; };
+		64A6B81712E11E38DBF84475 /* PlannedDayWeatherCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D10C1CAFE3FF32CBBCB984C /* PlannedDayWeatherCard.swift */; };
+		D328B630D02C637A5EFA7051 /* TideSpectrumWaveCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84345D21263726A72D08C2A2 /* TideSpectrumWaveCard.swift */; };
+		595BBE5E81C072E780136D78 /* TripEventRowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55CE519846D00E7412B6424 /* TripEventRowCard.swift */; };
+		3777096FDBFB43AD388649C1 /* CatchPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE8448588B37EE37FBD4877 /* CatchPhoto.swift */; };
+		3ECA00438D4C87F33F4B4842 /* FishingLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6F0FBEBF9DB301940A6DCA /* FishingLocation.swift */; };
+		7B87D87A73078EF8D7360F7B /* FishingSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019B1E808A10FCB7C9A4EB15 /* FishingSpot.swift */; };
+		3DBB56A0998BD8F3DFA62577 /* FishingTrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 967BE2451A251C98944310E4 /* FishingTrip.swift */; };
+		7BE3022B68DC53E9A03E0E0F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58CCDE7776A91B190A9D8BB /* LocationManager.swift */; };
+		B450CB1C2069A14261B7AA38 /* MarineWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */; };
+		2E0D97ACCA2F79142C74BD24 /* PhotoStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */; };
+		06B4AD7DC87634A8EC186C9E /* SampleDataSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A38FF8339627A5B7C0A3A00 /* SampleDataSeeder.swift */; };
+		B3FDD5A0D737FDABE744CB6B /* TideCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 604C4CE8CE8EEDF2A3E75942 /* TideCalculator.swift */; };
+		C65EACDEE243F843876263A2 /* VietnameseLunarCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D49A3949C876875773877FF /* VietnameseLunarCalendar.swift */; };
+		172D9C92606ADDA590A4538D /* CalendarMonthGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB0B56E9B12ABE8AF4CDFC7A /* CalendarMonthGrid.swift */; };
+		343A0D6E66CA7737EA984695 /* DayTideDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C07BE14A3C0AA5B6A5FAEA8 /* DayTideDetailSheet.swift */; };
+		8FE255051BC146123574EE22 /* FishingCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91DCB66C5B89DF8C13EF566 /* FishingCalendarView.swift */; };
+		BE9C7053686AFA93A9872951 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4D42BD4DC1B837970F857 /* DashboardView.swift */; };
+		DFB9CB243606B7D1CAF53535 /* TripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDAE4EE6BF2224BFEB909582 /* TripDetailView.swift */; };
+		AAE7A6B02976D8193E02C1A9 /* TripHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A867F2EB0C0E3FEA8D54D3C7 /* TripHistoryView.swift */; };
+		5FD842C0F1BFC5D5E08312BB /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B34D5746534273948389EA9 /* MainTabView.swift */; };
+		5C130BA6E3C08FDBC1AE0A06 /* AddSpotSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17E291AB65C64A8068ABAC7A /* AddSpotSheet.swift */; };
+		AD3B1F02FA6F71082241D231 /* SpotsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1C4FB280FBD812F0238B1E /* SpotsMapView.swift */; };
+		4BDC6CC6DB8AE5068C83D81D /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165C3FABFEA023C4B723B88E /* CameraPickerView.swift */; };
+		94C812CEF2ED180A67AFCA26 /* SpotCoordinatePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B339F683635ED7D8BDD9BD8 /* SpotCoordinatePickerView.swift */; };
+		F62BB3DE98887AADA509E954 /* TripEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6D51F1C1E57F8CA768B4A39 /* TripEditorView.swift */; };
+		B08C37AD2C138F78D384947F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1BE0E512F0DADBD54C3042FC /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		6E8DA60E00927AB203E4EF65 /* ConNuoc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ConNuoc.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1BE0E512F0DADBD54C3042FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		30FE55748BFCC77C46B41CB5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		33CB89089B70758B5A44EA28 /* ConNuocApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConNuocApp.swift; sourceTree = "<group>"; };
+		ED208BA9155290B5F7E0D5F8 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		278FDFBDF01E601ADEB06962 /* BentoMetricCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BentoMetricCard.swift; sourceTree = "<group>"; };
+		430DC2B6C6BAEEDA3B579684 /* FloatingGlassTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingGlassTabBar.swift; sourceTree = "<group>"; };
+		077E69D01E9F7121E20FD3DC /* LiquidGlassModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassModifiers.swift; sourceTree = "<group>"; };
+		B4585ED73E186429E36F0EF0 /* LocationPickerPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerPill.swift; sourceTree = "<group>"; };
+		3D10C1CAFE3FF32CBBCB984C /* PlannedDayWeatherCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedDayWeatherCard.swift; sourceTree = "<group>"; };
+		84345D21263726A72D08C2A2 /* TideSpectrumWaveCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideSpectrumWaveCard.swift; sourceTree = "<group>"; };
+		A55CE519846D00E7412B6424 /* TripEventRowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEventRowCard.swift; sourceTree = "<group>"; };
+		CCE8448588B37EE37FBD4877 /* CatchPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchPhoto.swift; sourceTree = "<group>"; };
+		2F6F0FBEBF9DB301940A6DCA /* FishingLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingLocation.swift; sourceTree = "<group>"; };
+		019B1E808A10FCB7C9A4EB15 /* FishingSpot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingSpot.swift; sourceTree = "<group>"; };
+		967BE2451A251C98944310E4 /* FishingTrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingTrip.swift; sourceTree = "<group>"; };
+		A58CCDE7776A91B190A9D8BB /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarineWeatherService.swift; sourceTree = "<group>"; };
+		37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStorageService.swift; sourceTree = "<group>"; };
+		2A38FF8339627A5B7C0A3A00 /* SampleDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDataSeeder.swift; sourceTree = "<group>"; };
+		604C4CE8CE8EEDF2A3E75942 /* TideCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideCalculator.swift; sourceTree = "<group>"; };
+		6D49A3949C876875773877FF /* VietnameseLunarCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VietnameseLunarCalendar.swift; sourceTree = "<group>"; };
+		FB0B56E9B12ABE8AF4CDFC7A /* CalendarMonthGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarMonthGrid.swift; sourceTree = "<group>"; };
+		7C07BE14A3C0AA5B6A5FAEA8 /* DayTideDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTideDetailSheet.swift; sourceTree = "<group>"; };
+		C91DCB66C5B89DF8C13EF566 /* FishingCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingCalendarView.swift; sourceTree = "<group>"; };
+		59F4D42BD4DC1B837970F857 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		EDAE4EE6BF2224BFEB909582 /* TripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailView.swift; sourceTree = "<group>"; };
+		A867F2EB0C0E3FEA8D54D3C7 /* TripHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistoryView.swift; sourceTree = "<group>"; };
+		7B34D5746534273948389EA9 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		17E291AB65C64A8068ABAC7A /* AddSpotSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSpotSheet.swift; sourceTree = "<group>"; };
+		CA1C4FB280FBD812F0238B1E /* SpotsMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotsMapView.swift; sourceTree = "<group>"; };
+		165C3FABFEA023C4B723B88E /* CameraPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerView.swift; sourceTree = "<group>"; };
+		8B339F683635ED7D8BDD9BD8 /* SpotCoordinatePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotCoordinatePickerView.swift; sourceTree = "<group>"; };
+		E6D51F1C1E57F8CA768B4A39 /* TripEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditorView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9042D91BB02883310C1DC887 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		171D6C198AE40ED4A040BB61 = {
+			isa = PBXGroup;
+			children = (
+				B9C1AD1DD0D485861F87817A /* ConNuoc */,
+				27376E0C7D98A85EF39644D5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		27376E0C7D98A85EF39644D5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6E8DA60E00927AB203E4EF65 /* ConNuoc.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B9C1AD1DD0D485861F87817A /* ConNuoc */ = {
+			isa = PBXGroup;
+			children = (
+				A7B3CD11B6C64488C6F0E64D /* DesignSystem */,
+				722BFE525231F20D57620DD2 /* Models */,
+				D919131C1252D500963BE5ED /* Services */,
+				C1A59E55D16A475707AD1C01 /* Views */,
+				1BE0E512F0DADBD54C3042FC /* Assets.xcassets */,
+				33CB89089B70758B5A44EA28 /* ConNuocApp.swift */,
+				30FE55748BFCC77C46B41CB5 /* Info.plist */,
+			);
+			path = ConNuoc;
+			sourceTree = "<group>";
+		};
+		A7B3CD11B6C64488C6F0E64D /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				ED208BA9155290B5F7E0D5F8 /* AppTheme.swift */,
+				278FDFBDF01E601ADEB06962 /* BentoMetricCard.swift */,
+				430DC2B6C6BAEEDA3B579684 /* FloatingGlassTabBar.swift */,
+				077E69D01E9F7121E20FD3DC /* LiquidGlassModifiers.swift */,
+				B4585ED73E186429E36F0EF0 /* LocationPickerPill.swift */,
+				3D10C1CAFE3FF32CBBCB984C /* PlannedDayWeatherCard.swift */,
+				84345D21263726A72D08C2A2 /* TideSpectrumWaveCard.swift */,
+				A55CE519846D00E7412B6424 /* TripEventRowCard.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		722BFE525231F20D57620DD2 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				CCE8448588B37EE37FBD4877 /* CatchPhoto.swift */,
+				2F6F0FBEBF9DB301940A6DCA /* FishingLocation.swift */,
+				019B1E808A10FCB7C9A4EB15 /* FishingSpot.swift */,
+				967BE2451A251C98944310E4 /* FishingTrip.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		D919131C1252D500963BE5ED /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A58CCDE7776A91B190A9D8BB /* LocationManager.swift */,
+				2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */,
+				37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */,
+				2A38FF8339627A5B7C0A3A00 /* SampleDataSeeder.swift */,
+				604C4CE8CE8EEDF2A3E75942 /* TideCalculator.swift */,
+				6D49A3949C876875773877FF /* VietnameseLunarCalendar.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		C1A59E55D16A475707AD1C01 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				0E1986C4996FB5978587FD01 /* Calendar */,
+				F616E1E8C2C0B06E78E91ABB /* Dashboard */,
+				6FEDF8D9AA6A5702185A1AD4 /* History */,
+				F1283F9942314F1E652A3C85 /* Spots */,
+				2BBD976BC9E858A7FD5C55E8 /* TripComposer */,
+				7B34D5746534273948389EA9 /* MainTabView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		0E1986C4996FB5978587FD01 /* Calendar */ = {
+			isa = PBXGroup;
+			children = (
+				FB0B56E9B12ABE8AF4CDFC7A /* CalendarMonthGrid.swift */,
+				7C07BE14A3C0AA5B6A5FAEA8 /* DayTideDetailSheet.swift */,
+				C91DCB66C5B89DF8C13EF566 /* FishingCalendarView.swift */,
+			);
+			path = Calendar;
+			sourceTree = "<group>";
+		};
+		F616E1E8C2C0B06E78E91ABB /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				59F4D42BD4DC1B837970F857 /* DashboardView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		6FEDF8D9AA6A5702185A1AD4 /* History */ = {
+			isa = PBXGroup;
+			children = (
+				EDAE4EE6BF2224BFEB909582 /* TripDetailView.swift */,
+				A867F2EB0C0E3FEA8D54D3C7 /* TripHistoryView.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
+		F1283F9942314F1E652A3C85 /* Spots */ = {
+			isa = PBXGroup;
+			children = (
+				17E291AB65C64A8068ABAC7A /* AddSpotSheet.swift */,
+				CA1C4FB280FBD812F0238B1E /* SpotsMapView.swift */,
+			);
+			path = Spots;
+			sourceTree = "<group>";
+		};
+		2BBD976BC9E858A7FD5C55E8 /* TripComposer */ = {
+			isa = PBXGroup;
+			children = (
+				165C3FABFEA023C4B723B88E /* CameraPickerView.swift */,
+				8B339F683635ED7D8BDD9BD8 /* SpotCoordinatePickerView.swift */,
+				E6D51F1C1E57F8CA768B4A39 /* TripEditorView.swift */,
+			);
+			path = TripComposer;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A82766C33511DD63E67BADF4 /* ConNuoc */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2B29651C5D60CB44D2936B9D /* Build configuration list for PBXNativeTarget "ConNuoc" */;
+			buildPhases = (
+				888A3A80C35C8DD11DE145DF /* Sources */,
+				9042D91BB02883310C1DC887 /* Frameworks */,
+				BC86E4729E4D61F3EA6A0248 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ConNuoc;
+			productName = ConNuoc;
+			productReference = 6E8DA60E00927AB203E4EF65 /* ConNuoc.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A34833948702B835DBA48168 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					A82766C33511DD63E67BADF4 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 1B9DAA1375A387B9D21031EF /* Build configuration list for PBXProject "ConNuoc" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				vi,
+				en,
+				Base,
+			);
+			mainGroup = 171D6C198AE40ED4A040BB61;
+			productRefGroup = 27376E0C7D98A85EF39644D5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A82766C33511DD63E67BADF4 /* ConNuoc */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BC86E4729E4D61F3EA6A0248 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B08C37AD2C138F78D384947F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		888A3A80C35C8DD11DE145DF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26FF77F9877F4DCC4A8656D6 /* ConNuocApp.swift in Sources */,
+				69EE2DBB28C872C21B1C2CE0 /* AppTheme.swift in Sources */,
+				5A6C1CD2CE5B7999D5CF360F /* BentoMetricCard.swift in Sources */,
+				F6804119C50CF3A4192DA69C /* FloatingGlassTabBar.swift in Sources */,
+				E16EB76AC8662DE89FA93AF7 /* LiquidGlassModifiers.swift in Sources */,
+				4B8EE638952383587755B432 /* LocationPickerPill.swift in Sources */,
+				64A6B81712E11E38DBF84475 /* PlannedDayWeatherCard.swift in Sources */,
+				D328B630D02C637A5EFA7051 /* TideSpectrumWaveCard.swift in Sources */,
+				595BBE5E81C072E780136D78 /* TripEventRowCard.swift in Sources */,
+				3777096FDBFB43AD388649C1 /* CatchPhoto.swift in Sources */,
+				3ECA00438D4C87F33F4B4842 /* FishingLocation.swift in Sources */,
+				7B87D87A73078EF8D7360F7B /* FishingSpot.swift in Sources */,
+				3DBB56A0998BD8F3DFA62577 /* FishingTrip.swift in Sources */,
+				7BE3022B68DC53E9A03E0E0F /* LocationManager.swift in Sources */,
+				B450CB1C2069A14261B7AA38 /* MarineWeatherService.swift in Sources */,
+				2E0D97ACCA2F79142C74BD24 /* PhotoStorageService.swift in Sources */,
+				06B4AD7DC87634A8EC186C9E /* SampleDataSeeder.swift in Sources */,
+				B3FDD5A0D737FDABE744CB6B /* TideCalculator.swift in Sources */,
+				C65EACDEE243F843876263A2 /* VietnameseLunarCalendar.swift in Sources */,
+				172D9C92606ADDA590A4538D /* CalendarMonthGrid.swift in Sources */,
+				343A0D6E66CA7737EA984695 /* DayTideDetailSheet.swift in Sources */,
+				8FE255051BC146123574EE22 /* FishingCalendarView.swift in Sources */,
+				BE9C7053686AFA93A9872951 /* DashboardView.swift in Sources */,
+				DFB9CB243606B7D1CAF53535 /* TripDetailView.swift in Sources */,
+				AAE7A6B02976D8193E02C1A9 /* TripHistoryView.swift in Sources */,
+				5FD842C0F1BFC5D5E08312BB /* MainTabView.swift in Sources */,
+				5C130BA6E3C08FDBC1AE0A06 /* AddSpotSheet.swift in Sources */,
+				AD3B1F02FA6F71082241D231 /* SpotsMapView.swift in Sources */,
+				4BDC6CC6DB8AE5068C83D81D /* CameraPickerView.swift in Sources */,
+				94C812CEF2ED180A67AFCA26 /* SpotCoordinatePickerView.swift in Sources */,
+				F62BB3DE98887AADA509E954 /* TripEditorView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		ADBF2A7E925260D30804AD46 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		97EA59459CE2CD2C081B49D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C30EBC9344CFB7A1C3F1AB0A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ConNuoc/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7320F091D944CBFEF9A70ACE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ConNuoc/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1B9DAA1375A387B9D21031EF /* Build configuration list for PBXProject "ConNuoc" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADBF2A7E925260D30804AD46 /* Debug */,
+				97EA59459CE2CD2C081B49D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2B29651C5D60CB44D2936B9D /* Build configuration list for PBXNativeTarget "ConNuoc" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C30EBC9344CFB7A1C3F1AB0A /* Debug */,
+				7320F091D944CBFEF9A70ACE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A34833948702B835DBA48168 /* Project object */;
+}
