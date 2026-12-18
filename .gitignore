@@ -4,6 +4,7 @@ xcuserdata/
 *.xcscmblueprint
 *.xccheckout
 build/
+dist/
 DerivedData/
 *.hmap
 *.ipa

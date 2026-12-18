@@ -162,6 +162,8 @@ struct TripHistoryView: View {
                     catchGalleryContent
                 }
             }
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
             .padding(.bottom, 110)
         }

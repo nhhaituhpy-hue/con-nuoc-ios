@@ -154,11 +154,15 @@ struct FishingCalendarView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
-                // Solar + Lunar + Con Nước Monthly Grid Card
+                // Solar + Lunar + Con Nước Monthly Grid Card (Tap ANY day to open full Day Detail Sheet)
                 CalendarMonthGrid(
                     displayedMonth: $displayedMonth,
                     selectedDate: $selectedDate,
-                    trips: trips
+                    trips: trips,
+                    onTapDate: { tapped in
+                        selectedDate = tapped
+                        showTideDetailSheet = true
+                    }
                 )
 
                 // Selected Day Con Nước Summary Strip (Tap for full 24h Spectrum & Solunar Sheet)
@@ -220,19 +224,34 @@ struct FishingCalendarView: View {
                     }
                 }
             }
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
             .padding(.bottom, 110)
         }
+        .refreshable {
+            guard let loc = activeLocation else { return }
+            await weatherService.refreshIfNeeded(
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+                marineLatitude: loc.marineLatitude,
+                marineLongitude: loc.marineLongitude,
+                force: true
+            )
+        }
         .sheet(isPresented: $showTideDetailSheet) {
             DayTideDetailSheet(
-                forecast: selectedTideForecast,
-                weather: selectedDayWeather,
-                onCreateTrip: {
-                    showTideDetailSheet = false
-                    onCreateTripForDate(selectedDate)
+                activeDate: $selectedDate,
+                location: activeLocation,
+                trips: trips,
+                weatherService: weatherService,
+                onSelectTrip: onSelectTrip,
+                onCreateTrip: { date in
+                    onCreateTripForDate(date)
                 }
             )
             .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
         }
     }

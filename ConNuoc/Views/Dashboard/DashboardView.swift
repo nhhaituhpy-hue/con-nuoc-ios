@@ -18,7 +18,8 @@ struct DashboardView: View {
     var onOpenAddLocation: () -> Void
     var onSwitchToHistory: () -> Void
 
-    @State private var detailDateForSheet: Date? = nil
+    @State private var detailDate: Date = Date()
+    @State private var showDetailSheet: Bool = false
 
     private let calendar = VietnameseLunarCalendar.vietnamCalendar
 
@@ -124,7 +125,8 @@ struct DashboardView: View {
                     forecast: todayForecast,
                     title: "Xu hướng Con Nước • \(activeLocation?.name ?? "Vũng Rô")",
                     onDetailTap: {
-                        detailDateForSheet = Date()
+                        detailDate = Date()
+                        showDetailSheet = true
                     }
                 )
 
@@ -189,31 +191,34 @@ struct DashboardView: View {
                 // Recent or Upcoming Fishing Trips
                 recentTripsSection
             }
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
             .padding(.bottom, 110)
         }
-        .sheet(item: Binding(
-            get: { detailDateForSheet.map { SheetDateWrapper(date: $0) } },
-            set: { detailDateForSheet = $0?.date }
-        )) { wrapper in
-            let loc = activeLocation
-            let f = TideCalculator.forecast(
-                for: wrapper.date,
-                locationName: loc?.name ?? "Vũng Rô",
-                latitude: loc?.latitude ?? 12.8685,
-                longitude: loc?.longitude ?? 109.4152,
-                phaseOffsetMinutes: loc?.tidePhaseOffsetMinutes ?? 0,
-                amplitudeScale: loc?.tideAmplitudeScale ?? 1.0
+        .refreshable {
+            guard let loc = activeLocation else { return }
+            await weatherService.refreshIfNeeded(
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+                marineLatitude: loc.marineLatitude,
+                marineLongitude: loc.marineLongitude,
+                force: true
             )
+        }
+        .sheet(isPresented: $showDetailSheet) {
             DayTideDetailSheet(
-                forecast: f,
-                weather: weatherBundle?.forecast(for: wrapper.date),
-                onCreateTrip: {
-                    detailDateForSheet = nil
-                    onCreateTripForDate(wrapper.date)
+                activeDate: $detailDate,
+                location: activeLocation,
+                trips: trips,
+                weatherService: weatherService,
+                onSelectTrip: onSelectTrip,
+                onCreateTrip: { date in
+                    onCreateTripForDate(date)
                 }
             )
             .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
         }
     }
@@ -270,7 +275,8 @@ struct DashboardView: View {
                         let isToday = calendar.isDateInToday(dayDate)
 
                         Button {
-                            detailDateForSheet = dayDate
+                            detailDate = dayDate
+                            showDetailSheet = true
                         } label: {
                             VStack(spacing: 7) {
                                 Text(isToday ? "Hôm nay" : shortWeekday(dayDate))
@@ -471,11 +477,6 @@ struct DashboardView: View {
         default: return "Th 7"
         }
     }
-}
-
-private struct SheetDateWrapper: Identifiable {
-    let id = UUID()
-    let date: Date
 }
 
 private struct ConditionalBentoCard: ViewModifier {

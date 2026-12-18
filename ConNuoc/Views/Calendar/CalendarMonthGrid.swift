@@ -1,14 +1,28 @@
 import SwiftUI
 
-/// Monthly Solar + Vietnamese Lunar + Con Nước calendar card inspired directly by the Dribbble Calendar screen.
-/// Shows solar day, compact lunar day underneath, tide category colored dot, obsidian selected circle,
-/// and circular catch-photo thumbnails directly inside dates with logged fishing trips.
+private struct CalendarDayEntry: Identifiable {
+    let id: String
+    let date: Date?
+    let dayNumber: Int
+    let dayKey: String
+    let lunar: LunarDate?
+    let tideCycle: TideCycleCategory
+}
+
+/// Monthly Solar + Vietnamese Lunar + Con Nước calendar card engineered for 120fps:
+/// - Precomputes lunar & tide metadata once per month change (zero astronomical math on taps/scroll).
+/// - Tap ANY date to select AND immediately open its full Day Detail sheet.
+/// - Supports horizontal swipe gestures to switch months smoothly.
 struct CalendarMonthGrid: View {
     @Environment(\.colorScheme) private var scheme
 
     @Binding var displayedMonth: Date
     @Binding var selectedDate: Date
     let trips: [FishingTrip]
+    var onTapDate: (Date) -> Void
+
+    @State private var cachedEntries: [CalendarDayEntry] = []
+    @State private var monthID: String = ""
 
     private let calendar = VietnameseLunarCalendar.vietnamCalendar
     private let weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
@@ -19,24 +33,9 @@ struct CalendarMonthGrid: View {
         return "Tháng \(comps.month ?? 1), \(comps.year ?? 2026)"
     }
 
-    private var monthDays: [Date?] {
-        guard
-            let monthInterval = calendar.dateInterval(of: .month, for: displayedMonth),
-            let dayRange = calendar.range(of: .day, in: .month, for: displayedMonth)
-        else { return [] }
-
-        let firstDay = monthInterval.start
-        // Convert weekday to Monday=0 ... Sunday=6
-        let rawWeekday = calendar.component(.weekday, from: firstDay)
-        let leadingBlanks = (rawWeekday + 5) % 7
-
-        var cells: [Date?] = Array(repeating: nil, count: leadingBlanks)
-        for day in dayRange {
-            if let date = calendar.date(byAdding: .day, value: day - 1, to: firstDay) {
-                cells.append(date)
-            }
-        }
-        return cells
+    private var currentMonthKey: String {
+        let c = calendar.dateComponents([.year, .month], from: displayedMonth)
+        return "\(c.year ?? 2026)-\(c.month ?? 1)"
     }
 
     private var tripsByDayKey: [String: [FishingTrip]] {
@@ -46,30 +45,39 @@ struct CalendarMonthGrid: View {
     }
 
     var body: some View {
+        let tripLookup = tripsByDayKey
+        let selectedKey = MarineWeatherBundle.dayKey(from: selectedDate)
+        let todayKey = MarineWeatherBundle.dayKey(from: Date())
+
         VStack(spacing: 14) {
-            // Card Header: "Tháng 12, 2026" + Month Navigation & "Hôm nay" Pill
+            // Card Header: Month Title + "Hôm nay" + Prev/Next Buttons
             HStack(spacing: 8) {
-                Text(monthTitle)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(monthTitle)
+                        .font(.system(size: 16.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                    Text("Chạm vào ngày để xem chi tiết")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                }
 
                 Spacer()
 
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                        displayedMonth = Date()
-                        selectedDate = Date()
+                    let today = Date()
+                    withAnimation(.snappy(duration: 0.28)) {
+                        displayedMonth = today
+                        selectedDate = today
                     }
+                    onTapDate(today)
                 } label: {
                     HStack(spacing: 4) {
-                        Text("Tháng này")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                        Image(systemName: "arrow.uturn.backward")
-                            .font(.system(size: 10, weight: .semibold))
+                        Text("Hôm nay")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
                     }
-                    .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 6)
                     .background(Capsule().fill(AppTheme.subtleBentoSurface(for: scheme)))
                 }
                 .buttonStyle(.plain)
@@ -94,16 +102,24 @@ struct CalendarMonthGrid: View {
                 }
             }
 
-            // Days Grid
+            // Precomputed Days Grid
             LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Array(monthDays.enumerated()), id: \.offset) { _, maybeDate in
-                    if let date = maybeDate {
-                        dayCell(for: date)
+                ForEach(cachedEntries) { entry in
+                    if let date = entry.date, let lunar = entry.lunar {
+                        dayCell(
+                            entry: entry,
+                            date: date,
+                            lunar: lunar,
+                            isSelected: entry.dayKey == selectedKey,
+                            isToday: entry.dayKey == todayKey,
+                            dayTrips: tripLookup[entry.dayKey] ?? []
+                        )
                     } else {
                         Color.clear.frame(height: 52)
                     }
                 }
             }
+            .sensoryFeedback(.selection, trigger: selectedKey)
 
             // Con Nước Legend Footer
             HStack(spacing: 12) {
@@ -112,9 +128,7 @@ struct CalendarMonthGrid: View {
                 legendItem(color: AppTheme.coralRed, label: "Nước kém")
                 Spacer()
                 HStack(spacing: 4) {
-                    Image(systemName: "camera.circle.fill")
-                        .font(.system(size: 11))
-                        .foregroundStyle(AppTheme.oceanBlue)
+                    ChromeIconView(icon: .camera, size: 13, motion: .none)
                     Text("Chuyến đi")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(AppTheme.secondaryInk(for: scheme))
@@ -124,61 +138,124 @@ struct CalendarMonthGrid: View {
         }
         .padding(16)
         .bentoGlassCard(cornerRadius: 28, elevated: true)
+        .gesture(
+            DragGesture(minimumDistance: 36, coordinateSpace: .local)
+                .onEnded { value in
+                    let dx = value.translation.width
+                    let dy = value.translation.height
+                    guard abs(dx) > abs(dy) * 1.4 else { return }
+                    if dx < -42 {
+                        shiftMonth(by: 1)
+                    } else if dx > 42 {
+                        shiftMonth(by: -1)
+                    }
+                }
+        )
+        .onAppear {
+            rebuildMonthIfNeeded()
+        }
+        .onChange(of: currentMonthKey) { _, _ in
+            rebuildMonthIfNeeded()
+        }
+    }
+
+    private func rebuildMonthIfNeeded() {
+        let key = currentMonthKey
+        guard monthID != key || cachedEntries.isEmpty else { return }
+        monthID = key
+
+        guard
+            let monthInterval = calendar.dateInterval(of: .month, for: displayedMonth),
+            let dayRange = calendar.range(of: .day, in: .month, for: displayedMonth)
+        else {
+            cachedEntries = []
+            return
+        }
+
+        let firstDay = monthInterval.start
+        let rawWeekday = calendar.component(.weekday, from: firstDay)
+        let leadingBlanks = (rawWeekday + 5) % 7
+
+        var entries: [CalendarDayEntry] = []
+        entries.reserveCapacity(leadingBlanks + dayRange.count)
+
+        for blank in 0..<leadingBlanks {
+            entries.append(
+                CalendarDayEntry(
+                    id: "blank-\(key)-\(blank)",
+                    date: nil,
+                    dayNumber: 0,
+                    dayKey: "",
+                    lunar: nil,
+                    tideCycle: .transitional
+                )
+            )
+        }
+
+        for day in dayRange {
+            if let date = calendar.date(byAdding: .day, value: day - 1, to: firstDay) {
+                let lunar = VietnameseLunarCalendar.lunarDate(from: date)
+                let cycle = TideCalculator.cycleCategory(for: lunar.day)
+                let dKey = MarineWeatherBundle.dayKey(from: date)
+                entries.append(
+                    CalendarDayEntry(
+                        id: dKey,
+                        date: date,
+                        dayNumber: day,
+                        dayKey: dKey,
+                        lunar: lunar,
+                        tideCycle: cycle
+                    )
+                )
+            }
+        }
+        cachedEntries = entries
     }
 
     @ViewBuilder
-    private func dayCell(for date: Date) -> some View {
-        let dayNum = calendar.component(.day, from: date)
-        let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
-        let isToday = calendar.isDateInToday(date)
-        let lunar = VietnameseLunarCalendar.lunarDate(from: date)
-        let tideCycle = TideCalculator.cycleCategory(for: lunar.day)
-        let dayKey = MarineWeatherBundle.dayKey(from: date)
-        let dayTrips = tripsByDayKey[dayKey] ?? []
+    private func dayCell(
+        entry: CalendarDayEntry,
+        date: Date,
+        lunar: LunarDate,
+        isSelected: Bool,
+        isToday: Bool,
+        dayTrips: [FishingTrip]
+    ) -> some View {
         let firstPhoto = dayTrips.compactMap { $0.sortedPhotos.first }.first
 
         Button {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) {
+            withAnimation(.snappy(duration: 0.22)) {
                 selectedDate = date
             }
+            onTapDate(date)
         } label: {
             VStack(spacing: 2) {
                 ZStack {
                     if isSelected {
                         Circle()
                             .fill(scheme == .dark ? Color.white : AppTheme.obsidian)
-                            .frame(width: 38, height: 38)
-                            .shadow(color: Color.black.opacity(0.18), radius: 6, y: 2)
+                            .frame(width: 40, height: 40)
                     } else if let photo = firstPhoto, let uiImage = PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
-                        // Dribbble motif: catch photo avatar embedded inside the date circle!
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: 36, height: 36)
+                            .frame(width: 38, height: 38)
                             .clipShape(Circle())
-                            .overlay(
-                                Circle()
-                                    .fill(Color.black.opacity(0.32))
-                            )
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(AppTheme.primeGreen, lineWidth: 2)
-                            )
+                            .overlay(Circle().fill(Color.black.opacity(0.32)))
+                            .overlay(Circle().strokeBorder(AppTheme.primeGreen, lineWidth: 2))
                     } else if !dayTrips.isEmpty {
                         Circle()
                             .fill(AppTheme.oceanBlue.opacity(0.16))
-                            .frame(width: 36, height: 36)
-                            .overlay(
-                                Circle().strokeBorder(AppTheme.oceanBlue.opacity(0.55), lineWidth: 1.5)
-                            )
+                            .frame(width: 38, height: 38)
+                            .overlay(Circle().strokeBorder(AppTheme.oceanBlue.opacity(0.55), lineWidth: 1.5))
                     } else if isToday {
                         Circle()
-                            .strokeBorder(AppTheme.primaryInk(for: scheme), lineWidth: 1.5)
-                            .frame(width: 36, height: 36)
+                            .strokeBorder(AppTheme.primaryInk(for: scheme), lineWidth: 1.6)
+                            .frame(width: 38, height: 38)
                     }
 
                     VStack(spacing: 0) {
-                        Text("\(dayNum)")
+                        Text("\(entry.dayNumber)")
                             .font(.system(size: 13.5, weight: isSelected || isToday ? .bold : .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(
@@ -198,12 +275,11 @@ struct CalendarMonthGrid: View {
                             )
                     }
                 }
-                .frame(height: 40)
+                .frame(height: 41)
 
-                // Tide Status Dot underneath (Exact Dribbble green/red dot cadence)
                 HStack(spacing: 3) {
                     Circle()
-                        .fill(AppTheme.dotColor(for: tideCycle))
+                        .fill(AppTheme.dotColor(for: entry.tideCycle))
                         .frame(width: 5, height: 5)
 
                     if lunar.isTraditionalBadTideDay {
@@ -217,7 +293,7 @@ struct CalendarMonthGrid: View {
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CalendarCellTapStyle())
     }
 
     private func monthNavButton(systemName: String, action: @escaping () -> Void) -> some View {
@@ -225,7 +301,7 @@ struct CalendarMonthGrid: View {
             Image(systemName: systemName)
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                .frame(width: 28, height: 28)
+                .frame(width: 30, height: 30)
                 .background(Circle().fill(AppTheme.subtleBentoSurface(for: scheme)))
         }
         .buttonStyle(.plain)
@@ -233,7 +309,7 @@ struct CalendarMonthGrid: View {
 
     private func shiftMonth(by value: Int) {
         if let next = calendar.date(byAdding: .month, value: value, to: displayedMonth) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+            withAnimation(.snappy(duration: 0.28)) {
                 displayedMonth = next
             }
         }
@@ -248,5 +324,13 @@ struct CalendarMonthGrid: View {
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(AppTheme.secondaryInk(for: scheme))
         }
+    }
+}
+
+private struct CalendarCellTapStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.90 : 1.0)
+            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }

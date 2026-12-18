@@ -242,6 +242,8 @@ struct TripDetailView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    .frame(maxWidth: 720)
+                    .frame(maxWidth: .infinity)
                     .padding(16)
                 }
             }

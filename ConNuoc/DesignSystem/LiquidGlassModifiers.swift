@@ -94,7 +94,8 @@ struct LiquidGlassCapsuleModifier: ViewModifier {
     }
 }
 
-/// Applies a crisp Bento card surface with subtle frosted translucency and Liquid Glass rim highlights.
+/// Applies a crisp, 120fps-optimized Bento card surface (zero real-time backdrop blur lag in ScrollViews,
+/// following Apple HIG: reserve refractive Liquid Glass strictly for floating navigation chrome).
 struct BentoGlassCardModifier: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let cornerRadius: CGFloat
@@ -105,30 +106,26 @@ struct BentoGlassCardModifier: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(elevated ? AppTheme.cardSurface(for: scheme) : AppTheme.subtleBentoSurface(for: scheme))
-                    .background(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
             }
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(scheme == .dark ? 0.18 : 0.92),
-                                Color.white.opacity(scheme == .dark ? 0.04 : 0.25)
+                                Color.white.opacity(scheme == .dark ? 0.14 : 0.95),
+                                Color.black.opacity(scheme == .dark ? 0.22 : 0.04)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 1
+                        lineWidth: 0.9
                     )
             }
             .shadow(
-                color: Color.black.opacity(scheme == .dark ? 0.24 : 0.055),
-                radius: elevated ? 16 : 10,
+                color: Color.black.opacity(scheme == .dark ? 0.22 : 0.048),
+                radius: elevated ? 10 : 5,
                 x: 0,
-                y: elevated ? 7 : 4
+                y: elevated ? 4 : 2
             )
     }
 }

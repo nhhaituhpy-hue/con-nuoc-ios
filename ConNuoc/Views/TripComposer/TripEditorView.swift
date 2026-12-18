@@ -202,6 +202,8 @@ struct TripEditorView: View {
                         // 5. Catch Stats & Detailed Notes
                         catchDetailsAndNotesCard
                     }
+                    .frame(maxWidth: 720)
+                    .frame(maxWidth: .infinity)
                     .padding(16)
                     .padding(.bottom, 30)
                 }

@@ -219,10 +219,8 @@ struct MarineWeatherBundle: Codable, Sendable {
     }
 
     static func dayKey(from date: Date) -> String {
-        let f = DateFormatter()
-        f.timeZone = VietnameseLunarCalendar.vietnamCalendar.timeZone
-        f.dateFormat = "yyyy-MM-dd"
-        return f.string(from: date)
+        let c = VietnameseLunarCalendar.vietnamCalendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 2026, c.month ?? 1, c.day ?? 1)
     }
 
     static func compassDirection(from degrees: Double) -> String {

@@ -141,7 +141,30 @@ struct DailyTideForecast: Sendable {
 
 /// Offline-first Central Vietnam (Phú Yên – Khánh Hòa) mixed-diurnal tide & fishing activity engine.
 /// Tuned specifically for Vũng Rô & Đầm Môn irregular diurnal regime (nhật triều không đều).
+/// Includes thread-safe in-memory memoization so UI rendering stays O(1) at 120fps.
 enum TideCalculator {
+    private final class ForecastCacheStore: @unchecked Sendable {
+        private let lock = NSLock()
+        private var store: [String: DailyTideForecast] = [:]
+
+        func get(_ key: String) -> DailyTideForecast? {
+            lock.lock()
+            defer { lock.unlock() }
+            return store[key]
+        }
+
+        func set(_ value: DailyTideForecast, for key: String) {
+            lock.lock()
+            defer { lock.unlock() }
+            if store.count > 120 {
+                store.removeAll(keepingCapacity: true)
+            }
+            store[key] = value
+        }
+    }
+
+    private static let forecastCache = ForecastCacheStore()
+
     // Harmonic angular speeds (radians per hour)
     private static let omegaK1 = 15.0410686 * .pi / 180.0 // Lunar-solar diurnal
     private static let omegaO1 = 13.9430356 * .pi / 180.0 // Principal lunar diurnal
@@ -225,6 +248,14 @@ enum TideCalculator {
     ) -> DailyTideForecast {
         let cal = VietnameseLunarCalendar.vietnamCalendar
         let startOfDay = cal.startOfDay(for: date)
+        let isViewingToday = cal.isDate(startOfDay, inSameDayAs: referenceNow)
+        // Cache key includes 10-minute bucket when viewing today so current tide level stays fresh
+        let timeBucket = isViewingToday ? Int(referenceNow.timeIntervalSince1970 / 600) : 0
+        let cacheKey = "\(Int(startOfDay.timeIntervalSince1970))_\(locationName)_\(phaseOffsetMinutes)_\(Int(amplitudeScale * 100))_\(timeBucket)"
+        if let cached = forecastCache.get(cacheKey) {
+            return cached
+        }
+
         let lunar = VietnameseLunarCalendar.lunarDate(from: startOfDay)
         let category = cycleCategory(for: lunar.day)
         let (sunrise, sunset) = sunriseSunset(for: startOfDay, latitude: latitude, longitude: longitude)
@@ -370,7 +401,7 @@ enum TideCalculator {
 
         let (advice, species) = localFishingGuidance(locationName: locationName, category: category, lunarMonth: lunar.month)
 
-        return DailyTideForecast(
+        let result = DailyTideForecast(
             date: startOfDay,
             lunarDate: lunar,
             locationName: locationName,
@@ -388,6 +419,8 @@ enum TideCalculator {
             localAdvice: advice,
             recommendedSpecies: species
         )
+        forecastCache.set(result, for: cacheKey)
+        return result
     }
 
     static func localFishingGuidance(

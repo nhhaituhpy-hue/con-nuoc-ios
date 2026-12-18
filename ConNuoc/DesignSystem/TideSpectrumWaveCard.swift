@@ -161,11 +161,12 @@ struct TideSpectrumWaveCard: View {
                             }
                         }
                         .onEnded { _ in
-                            withAnimation(.easeOut(duration: 0.25)) {
+                            withAnimation(.easeOut(duration: 0.22)) {
                                 selectedIndex = nil
                             }
                         }
                 )
+                .sensoryFeedback(.selection, trigger: selectedIndex)
             }
             .frame(height: 150)
 
