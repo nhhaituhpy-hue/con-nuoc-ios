@@ -31,6 +31,8 @@ struct TideSpectrumWaveCard: View {
                     Text("\(forecast.dataSource.rawValue) • Biên độ \(String(format: "%.2fm", forecast.tideRangeMeters))")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(forecast.dataSource == .liveHydrodynamic ? AppTheme.primeGreenDeep : AppTheme.secondaryInk(for: scheme))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
 
                 Spacer()
@@ -53,33 +55,39 @@ struct TideSpectrumWaveCard: View {
                 .buttonStyle(.plain)
             }
 
-            // Hero Figure + Inline Threshold Legend (Exact Dribbble layout)
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
-                if let sample = activeSample {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // Hero Figure + Flow Pill + Single-Line Legend (Never wraps "m" or "Giờ vàng"!)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if let sample = activeSample {
                         Text(String(format: "%.2fm", sample.heightMeters))
-                            .font(.system(size: 38, weight: .semibold, design: .rounded))
+                            .font(.system(size: 34, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
 
-                        VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 5) {
                             Text(sample.timeLabel)
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                            Text(sample.flowState.shortLabel)
-                                .font(.system(size: 11, weight: .medium))
+                            Text("• \(sample.flowState.shortLabel)")
+                                .font(.system(size: 12, weight: .semibold, design: .rounded))
                                 .foregroundStyle(AppTheme.spectrumColor(for: sample.activityIndex))
                         }
-                    }
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    } else {
                         Text(String(format: "%.2fm", forecast.currentHeightMeters))
-                            .font(.system(size: 38, weight: .semibold, design: .rounded))
+                            .font(.system(size: 34, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
 
                         Text(forecast.currentFlowState.shortLabel)
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
                             .background(
@@ -87,14 +95,19 @@ struct TideSpectrumWaveCard: View {
                             )
                             .foregroundStyle(AppTheme.color(for: forecast.cycleCategory))
                     }
+
+                    Spacer(minLength: 4)
                 }
 
-                Spacer(minLength: 6)
-
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     legendDot(color: AppTheme.coralRed, label: "Ròng")
                     legendDot(color: AppTheme.midAmber, label: "Chuyển")
                     legendDot(color: AppTheme.primeGreen, label: "Giờ vàng")
+                    Spacer(minLength: 0)
+                    Text("Chạm cột để xem giờ")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(AppTheme.secondaryInk(for: scheme).opacity(0.8))
+                        .lineLimit(1)
                 }
             }
 
@@ -195,13 +208,15 @@ struct TideSpectrumWaveCard: View {
     }
 
     private func legendDot(color: Color, label: String) -> some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 4) {
             Circle()
                 .fill(color)
                 .frame(width: 6, height: 6)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 }

@@ -75,57 +75,64 @@ struct DashboardView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
-                // Header
-                HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 5) {
+                // Header (Clean 2-row Dribbble layout — zero pill wrapping on any iPhone width)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .center) {
                         HStack(spacing: 8) {
-                            ChromeIconView(icon: .fishingRod, size: 32, motion: .float)
+                            ChromeIconView(icon: .fishingRod, size: 32, motion: .none)
                             Text("Fishing")
                                 .font(.system(size: 32, weight: .bold, design: .rounded))
                                 .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                .lineLimit(1)
                         }
 
-                        Text(todayHeaderSubtitle)
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                        Spacer()
+
+                        HStack(spacing: 8) {
+                            Button {
+                                refreshWeather(force: true)
+                            } label: {
+                                let isRefreshing = activeLocation.map {
+                                    weatherService.isLoading(latitude: $0.latitude, longitude: $0.longitude)
+                                } ?? false
+                                StatefulRefreshIcon(
+                                    isLoading: isRefreshing,
+                                    isOffline: weatherService.isOfflineFallback,
+                                    size: 15
+                                )
+                                .frame(width: 38, height: 38)
+                                .scrollHeaderCircle()
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                showInfoSheet = true
+                            } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                    .frame(width: 38, height: 38)
+                                    .scrollHeaderCircle()
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Thông tin & Quyền riêng tư")
+                        }
                     }
 
-                    Spacer()
-
-                    HStack(spacing: 8) {
+                    HStack(alignment: .center, spacing: 10) {
                         LocationPickerPill(
                             locations: locations,
                             selectedLocation: $selectedLocation,
                             onAddLocation: onOpenAddLocation
                         )
 
-                        Button {
-                            refreshWeather(force: true)
-                        } label: {
-                            let isRefreshing = activeLocation.map {
-                                weatherService.isLoading(latitude: $0.latitude, longitude: $0.longitude)
-                            } ?? false
-                            StatefulRefreshIcon(
-                                isLoading: isRefreshing,
-                                isOffline: weatherService.isOfflineFallback,
-                                size: 15
-                            )
-                            .frame(width: 38, height: 38)
-                            .scrollHeaderCircle()
-                        }
-                        .buttonStyle(.plain)
+                        Spacer(minLength: 4)
 
-                        Button {
-                            showInfoSheet = true
-                        } label: {
-                            Image(systemName: "info.circle")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                                .frame(width: 38, height: 38)
-                                .scrollHeaderCircle()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Thông tin & Quyền riêng tư")
+                        Text(todayHeaderSubtitle)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(AppTheme.secondaryInk(for: scheme))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                 }
                 .padding(.top, 4)
@@ -141,7 +148,9 @@ struct DashboardView: View {
                 )
 
                 // Dribbble 2x2 Bento KPI Grid (Static 2x2 HStack rows — zero LazyVGrid scroll layout thrashing)
-                let highPeakText = todayForecast.nextHighTide.map { "Đỉnh \($0.timeString)" } ?? todayForecast.currentFlowState.shortLabel
+                let mainPeak = todayForecast.primaryHighTide
+                let peakSummary = mainPeak.map { "Đỉnh \($0.timeString) • \(String(format: "%.1fm", $0.heightMeters))" }
+                    ?? "\(todayForecast.currentFlowState.shortLabel) • \(String(format: "%.1fm", todayForecast.maxHeightMeters))"
                 let golden = todayForecast.primaryGoldenWindow
 
                 VStack(spacing: 12) {
@@ -152,7 +161,7 @@ struct DashboardView: View {
                             badgeText: "M\(todayForecast.lunarDate.day)",
                             badgeColor: AppTheme.dotColor(for: todayForecast.cycleCategory),
                             badgeDarkText: todayForecast.cycleCategory == .springStrong,
-                            subtitle: "\(highPeakText) • \(String(format: "%.1fm", todayForecast.maxHeightMeters))",
+                            subtitle: peakSummary,
                             progress: Double(todayForecast.fishingScore) / 100.0,
                             iconKind: .meteocon(todayForecast.lunarDate.meteoconMoon, live: true),
                             symbolTint: AppTheme.color(for: todayForecast.cycleCategory)

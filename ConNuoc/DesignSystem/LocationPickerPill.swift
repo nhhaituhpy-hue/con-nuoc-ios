@@ -38,11 +38,14 @@ struct LocationPickerPill: View {
                 Text(selectedLocation?.name ?? "Vũng Rô")
                     .font(.system(size: 13.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
 
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(AppTheme.secondaryInk(for: scheme))
             }
+            .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .scrollHeaderCapsule()

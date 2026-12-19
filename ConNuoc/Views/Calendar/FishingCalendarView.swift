@@ -301,10 +301,10 @@ struct FishingCalendarView: View {
 
             // Quick Peaks + Golden Window Strip (Meteocons Tide + Chrome Sparkles)
             HStack(spacing: 8) {
-                if let high = f.nextHighTide {
+                if let high = f.primaryHighTide {
                     compactChip(meteocon: .tideHigh, chrome: nil, title: "Lớn \(high.timeString)", sub: String(format: "%.1fm", high.heightMeters))
                 }
-                if let low = f.nextLowTide {
+                if let low = f.primaryLowTide {
                     compactChip(meteocon: .tideLow, chrome: nil, title: "Ròng \(low.timeString)", sub: String(format: "%.1fm", low.heightMeters))
                 }
                 if let golden = f.primaryGoldenWindow {

@@ -132,12 +132,20 @@ struct DailyTideForecast: Sendable {
         max(0, maxHeightMeters - minHeightMeters)
     }
 
+    var primaryHighTide: TideExtremum? {
+        extrema.filter { $0.isHigh }.max(by: { $0.heightMeters < $1.heightMeters })
+    }
+
+    var primaryLowTide: TideExtremum? {
+        extrema.filter { !$0.isHigh }.min(by: { $0.heightMeters < $1.heightMeters })
+    }
+
     var nextHighTide: TideExtremum? {
-        extrema.first(where: { $0.isHigh && $0.date >= date }) ?? extrema.first(where: { $0.isHigh })
+        extrema.first(where: { $0.isHigh && $0.date >= date }) ?? primaryHighTide
     }
 
     var nextLowTide: TideExtremum? {
-        extrema.first(where: { !$0.isHigh && $0.date >= date }) ?? extrema.first(where: { !$0.isHigh })
+        extrema.first(where: { !$0.isHigh && $0.date >= date }) ?? primaryLowTide
     }
 
     var primaryGoldenWindow: GoldenHourWindow? {
@@ -359,29 +367,63 @@ enum TideCalculator {
             finePoints.append((t, heightAt(hour)))
         }
 
-        var extrema: [TideExtremum] = []
+        var rawExtrema: [TideExtremum] = []
         for i in 1..<(finePoints.count - 1) {
             let prev = finePoints[i - 1].1
             let curr = finePoints[i].1
             let next = finePoints[i + 1].1
             if curr >= prev && curr > next {
-                if let last = extrema.last, last.isHigh, abs(finePoints[i].0.timeIntervalSince(last.date)) < 7200 {
-                    if curr > last.heightMeters {
-                        extrema[extrema.count - 1] = TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: true)
-                    }
-                } else {
-                    extrema.append(TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: true))
-                }
+                rawExtrema.append(TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: true))
             } else if curr <= prev && curr < next {
-                if let last = extrema.last, !last.isHigh, abs(finePoints[i].0.timeIntervalSince(last.date)) < 7200 {
-                    if curr < last.heightMeters {
-                        extrema[extrema.count - 1] = TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: false)
-                    }
+                rawExtrema.append(TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: false))
+            }
+        }
+
+        // Remove tiny flat spline ripples (< 0.08m difference between adjacent opposite extrema)
+        var extrema = rawExtrema
+        var changed = true
+        while changed && extrema.count >= 2 {
+            changed = false
+            // 1. Merge consecutive same-type extrema
+            var merged: [TideExtremum] = []
+            for item in extrema {
+                if let last = merged.last, last.isHigh == item.isHigh {
+                    let keepNew = item.isHigh ? (item.heightMeters > last.heightMeters) : (item.heightMeters < last.heightMeters)
+                    if keepNew { merged[merged.count - 1] = item }
+                    changed = true
                 } else {
-                    extrema.append(TideExtremum(id: UUID(), date: finePoints[i].0, heightMeters: curr, isHigh: false))
+                    merged.append(item)
+                }
+            }
+            extrema = merged
+
+            // 2. Drop smallest insignificant ripple pair (< 0.08m amplitude)
+            if extrema.count >= 3 {
+                var smallestIdx: Int? = nil
+                var smallestDiff = Double.greatestFiniteMagnitude
+                for i in 0..<(extrema.count - 1) {
+                    let diff = abs(extrema[i + 1].heightMeters - extrema[i].heightMeters)
+                    if diff < smallestDiff {
+                        smallestDiff = diff
+                        smallestIdx = i
+                    }
+                }
+                if let idx = smallestIdx, smallestDiff < 0.08 {
+                    extrema.remove(at: idx + 1)
+                    extrema.remove(at: idx)
+                    changed = true
                 }
             }
         }
+
+        // Ensure day's true absolute high & low are represented if all ripples collapsed
+        if !extrema.contains(where: { $0.isHigh }), let maxPt = finePoints.max(by: { $0.1 < $1.1 }) {
+            extrema.append(TideExtremum(id: UUID(), date: maxPt.0, heightMeters: maxPt.1, isHigh: true))
+        }
+        if !extrema.contains(where: { !$0.isHigh }), let minPt = finePoints.min(by: { $0.1 < $1.1 }) {
+            extrema.append(TideExtremum(id: UUID(), date: minPt.0, heightMeters: minPt.1, isHigh: false))
+        }
+        extrema.sort { $0.date < $1.date }
 
         let maxH = finePoints.map(\.1).max() ?? 1.8
         let minH = finePoints.map(\.1).min() ?? 0.6
