@@ -1,7 +1,16 @@
 import Foundation
+import SwiftData
 import UIKit
 
-/// Stores catch photos permanently in Documents/CatchPhotos with paired fast thumbnails.
+struct SavedCatchImage: Sendable {
+    let imageFileName: String
+    let thumbnailFileName: String
+    let fullData: Data
+    let thumbData: Data
+}
+
+/// Stores catch photos permanently in Documents/CatchPhotos with paired fast thumbnails
+/// AND hydrates seamlessly from SwiftData external storage (iCloud CloudKit / Peer Sync).
 final class PhotoStorageService: @unchecked Sendable {
     static let shared = PhotoStorageService()
 
@@ -27,18 +36,19 @@ final class PhotoStorageService: @unchecked Sendable {
         }
     }
 
-    /// Saves a UIImage as both resized full-resolution JPEG and square thumbnail JPEG.
-    func saveCatchImage(_ image: UIImage) -> (imageFileName: String, thumbnailFileName: String)? {
+    /// Saves a UIImage as both resized full-resolution JPEG and square thumbnail JPEG,
+    /// returning both filenames and compressed Data for iCloud/Peer sync.
+    func saveCatchImageWithData(_ image: UIImage) -> SavedCatchImage? {
         ensureDirectoryExists()
         let baseID = UUID().uuidString
         let fullName = "\(baseID)_full.jpg"
         let thumbName = "\(baseID)_thumb.jpg"
 
-        let normalized = image.resizedToMaxDimension(2048)
+        let normalized = image.resizedToMaxDimension(1600)
         let thumbnail = image.squareThumbnail(size: 360)
 
         guard
-            let fullData = normalized.jpegData(compressionQuality: 0.85),
+            let fullData = normalized.jpegData(compressionQuality: 0.80),
             let thumbData = thumbnail.jpegData(compressionQuality: 0.78)
         else {
             return nil
@@ -52,13 +62,38 @@ final class PhotoStorageService: @unchecked Sendable {
             try thumbData.write(to: thumbURL, options: [.atomic])
             fullCache.setObject(normalized, forKey: fullName as NSString)
             thumbCache.setObject(thumbnail, forKey: thumbName as NSString)
-            return (fullName, thumbName)
+            return SavedCatchImage(
+                imageFileName: fullName,
+                thumbnailFileName: thumbName,
+                fullData: fullData,
+                thumbData: thumbData
+            )
         } catch {
             return nil
         }
     }
 
+    /// Backwards-compatible convenience wrapper.
+    func saveCatchImage(_ image: UIImage) -> (imageFileName: String, thumbnailFileName: String)? {
+        guard let saved = saveCatchImageWithData(image) else { return nil }
+        return (saved.imageFileName, saved.thumbnailFileName)
+    }
+
+    func writeRawFileData(_ data: Data, named fileName: String) {
+        guard !fileName.isEmpty else { return }
+        ensureDirectoryExists()
+        let url = photosDirectoryURL.appendingPathComponent(fileName)
+        try? data.write(to: url, options: [.atomic])
+    }
+
+    func readRawFileData(named fileName: String) -> Data? {
+        guard !fileName.isEmpty else { return nil }
+        let url = photosDirectoryURL.appendingPathComponent(fileName)
+        return try? Data(contentsOf: url)
+    }
+
     func loadThumbnail(named fileName: String) -> UIImage? {
+        guard !fileName.isEmpty else { return nil }
         if let cached = thumbCache.object(forKey: fileName as NSString) {
             return cached
         }
@@ -69,6 +104,7 @@ final class PhotoStorageService: @unchecked Sendable {
     }
 
     func loadFullImage(named fileName: String) -> UIImage? {
+        guard !fileName.isEmpty else { return nil }
         if let cached = fullCache.object(forKey: fileName as NSString) {
             return cached
         }
@@ -78,11 +114,103 @@ final class PhotoStorageService: @unchecked Sendable {
         return image
     }
 
+    /// Unified thumbnail loader: checks memory cache -> local file -> synced SwiftData external storage.
+    @MainActor
+    func loadThumbnail(for photo: CatchPhoto) -> UIImage? {
+        let key = photo.thumbnailFileName.isEmpty ? "\(photo.id.uuidString)_thumb.jpg" : photo.thumbnailFileName
+        if let cached = thumbCache.object(forKey: key as NSString) {
+            return cached
+        }
+        if !photo.thumbnailFileName.isEmpty, let diskImg = loadThumbnail(named: photo.thumbnailFileName) {
+            return diskImg
+        }
+        if let data = photo.thumbnailData, let img = UIImage(data: data) {
+            thumbCache.setObject(img, forKey: key as NSString)
+            if !photo.thumbnailFileName.isEmpty {
+                writeRawFileData(data, named: photo.thumbnailFileName)
+            }
+            return img
+        }
+        if let fullImg = loadFullImage(for: photo) {
+            let thumb = fullImg.squareThumbnail(size: 360)
+            thumbCache.setObject(thumb, forKey: key as NSString)
+            return thumb
+        }
+        return nil
+    }
+
+    /// Unified full-image loader: checks memory cache -> local file -> synced SwiftData external storage.
+    @MainActor
+    func loadFullImage(for photo: CatchPhoto) -> UIImage? {
+        let key = photo.imageFileName.isEmpty ? "\(photo.id.uuidString)_full.jpg" : photo.imageFileName
+        if let cached = fullCache.object(forKey: key as NSString) {
+            return cached
+        }
+        if !photo.imageFileName.isEmpty, let diskImg = loadFullImage(named: photo.imageFileName) {
+            return diskImg
+        }
+        if let data = photo.imageData, let img = UIImage(data: data) {
+            fullCache.setObject(img, forKey: key as NSString)
+            if !photo.imageFileName.isEmpty {
+                writeRawFileData(data, named: photo.imageFileName)
+            }
+            return img
+        }
+        return nil
+    }
+
+    /// Populates `imageData` / `thumbnailData` on existing CatchPhoto records saved in earlier app versions
+    /// so previously captured photos on iPad/iPhone sync cleanly to the other device.
+    @MainActor
+    func backfillMissingBinaryData(in context: ModelContext) {
+        let descriptor = FetchDescriptor<CatchPhoto>()
+        guard let allPhotos = try? context.fetch(descriptor) else { return }
+        var didChange = false
+
+        for photo in allPhotos {
+            if photo.thumbnailData == nil, !photo.thumbnailFileName.isEmpty {
+                if let diskData = readRawFileData(named: photo.thumbnailFileName) {
+                    photo.thumbnailData = diskData
+                    didChange = true
+                }
+            }
+            if photo.imageData == nil, !photo.imageFileName.isEmpty {
+                if let diskData = readRawFileData(named: photo.imageFileName) {
+                    // Re-compress oversized legacy photos for fast peer/iCloud transfer
+                    if diskData.count > 900_000, let img = UIImage(data: diskData),
+                       let optimized = img.resizedToMaxDimension(1600).jpegData(compressionQuality: 0.80) {
+                        photo.imageData = optimized
+                    } else {
+                        photo.imageData = diskData
+                    }
+                    didChange = true
+                }
+            }
+            // Conversely, if synced from CloudKit/Peer with binary Data but missing local cache files, materialize them
+            if let tData = photo.thumbnailData, !photo.thumbnailFileName.isEmpty,
+               readRawFileData(named: photo.thumbnailFileName) == nil {
+                writeRawFileData(tData, named: photo.thumbnailFileName)
+            }
+            if let fData = photo.imageData, !photo.imageFileName.isEmpty,
+               readRawFileData(named: photo.imageFileName) == nil {
+                writeRawFileData(fData, named: photo.imageFileName)
+            }
+        }
+
+        if didChange {
+            try? context.save()
+        }
+    }
+
     func deletePhotoFiles(imageFileName: String, thumbnailFileName: String) {
-        fullCache.removeObject(forKey: imageFileName as NSString)
-        thumbCache.removeObject(forKey: thumbnailFileName as NSString)
-        try? fileManager.removeItem(at: photosDirectoryURL.appendingPathComponent(imageFileName))
-        try? fileManager.removeItem(at: photosDirectoryURL.appendingPathComponent(thumbnailFileName))
+        if !imageFileName.isEmpty {
+            fullCache.removeObject(forKey: imageFileName as NSString)
+            try? fileManager.removeItem(at: photosDirectoryURL.appendingPathComponent(imageFileName))
+        }
+        if !thumbnailFileName.isEmpty {
+            thumbCache.removeObject(forKey: thumbnailFileName as NSString)
+            try? fileManager.removeItem(at: photosDirectoryURL.appendingPathComponent(thumbnailFileName))
+        }
     }
 }
 

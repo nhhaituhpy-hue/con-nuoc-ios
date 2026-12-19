@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Dribbble-inspired event card ("Today" feed):
-/// Circular tinted icon left, title + overlapping catch-photo stack + subtitle middle,
-/// and solid high-contrast dark obsidian time pill on the right.
+/// Leading circular catch photo cover (or gleaming 3D Chrome fishing rod badge when no photos),
+/// title + location/spot subtitle in the middle, and dark obsidian time pill on the right.
 struct TripEventRowCard: View {
     @Environment(\.colorScheme) private var scheme
     let trip: FishingTrip
@@ -15,21 +15,45 @@ struct TripEventRowCard: View {
     }
 
     var body: some View {
+        let photos = trip.sortedPhotos
         HStack(spacing: 12) {
-            // Left circular gleaming 3D Chrome icon badge
-            ZStack {
-                Circle()
-                    .fill(iconTint.opacity(0.14))
-                    .frame(width: 46, height: 46)
+            // Left: Actual Catch Photo cover thumbnail when available, otherwise fishing rod badge
+            if let coverPhoto = photos.first {
+                ZStack(alignment: .bottomTrailing) {
+                    CatchThumbnailCircle(photo: coverPhoto, size: 48)
+                        .shadow(color: Color.black.opacity(0.12), radius: 4, y: 2)
 
-                ChromeIconView(
-                    icon: trip.photos.isEmpty ? .fishingRod : .camera,
-                    size: 26,
-                    motion: .sheen
-                )
+                    if photos.count > 1 {
+                        Text("+\(photos.count - 1)")
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(
+                                Capsule()
+                                    .fill(AppTheme.obsidian)
+                                    .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1))
+                            )
+                            .offset(x: 4, y: 3)
+                    }
+                }
+                .frame(width: 48, height: 48)
+            } else {
+                ZStack {
+                    Circle()
+                        .fill(iconTint.opacity(0.14))
+                        .frame(width: 48, height: 48)
+
+                    ChromeIconView(
+                        icon: .fishingRod,
+                        size: 26,
+                        motion: .sheen
+                    )
+                }
             }
 
-            // Middle: Title + Overlapping Catch Photo Thumbnails + Summary
+            // Middle: Title + Location/Spot + Secondary Photo Stack (only if multiple photos)
             VStack(alignment: .leading, spacing: 5) {
                 Text(trip.title)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -37,10 +61,10 @@ struct TripEventRowCard: View {
                     .lineLimit(1)
 
                 HStack(spacing: 6) {
-                    if !trip.sortedPhotos.isEmpty {
-                        HStack(spacing: -8) {
-                            ForEach(trip.sortedPhotos.prefix(3)) { photo in
-                                CatchThumbnailCircle(fileName: photo.thumbnailFileName, size: 22)
+                    if photos.count > 1 {
+                        HStack(spacing: -7) {
+                            ForEach(photos.dropFirst().prefix(2)) { extraPhoto in
+                                CatchThumbnailCircle(photo: extraPhoto, size: 20)
                             }
                         }
                     }
@@ -86,12 +110,12 @@ struct TripEventRowCard: View {
 }
 
 struct CatchThumbnailCircle: View {
-    let fileName: String
+    let photo: CatchPhoto
     let size: CGFloat
 
     var body: some View {
         Group {
-            if let img = PhotoStorageService.shared.loadThumbnail(named: fileName) {
+            if let img = PhotoStorageService.shared.loadThumbnail(for: photo) {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFill()

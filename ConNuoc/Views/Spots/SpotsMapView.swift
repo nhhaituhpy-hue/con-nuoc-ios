@@ -13,6 +13,7 @@ struct SpotsMapView: View {
     let spots: [FishingSpot]
     let trips: [FishingTrip]
     let locationManager: LocationManager
+    let syncService: DeviceSyncService
 
     var onCreateTripAtSpot: (FishingSpot) -> Void
     var onSelectTrip: (FishingTrip) -> Void
@@ -208,12 +209,13 @@ struct SpotsMapView: View {
             AddSpotSheet(
                 locations: locations,
                 defaultLocation: selectedLocation ?? locations.first,
-                locationManager: locationManager
+                locationManager: locationManager,
+                syncService: syncService
             )
             .presentationCornerRadius(30)
         }
         .sheet(isPresented: $showAddLocationSheet) {
-            AddLocationSheet(locationManager: locationManager) { created in
+            AddLocationSheet(locationManager: locationManager, syncService: syncService) { created in
                 selectedLocation = created
                 focus(on: created.coordinate, span: 0.07)
             }
@@ -299,7 +301,9 @@ struct SpotsMapView: View {
 
                 Button {
                     spot.isFavorite.toggle()
+                    spot.updatedAt = Date()
                     try? modelContext.save()
+                    syncService.notifyLocalDataChanged()
                 } label: {
                     StatefulToggleSymbol(
                         isActive: spot.isFavorite,

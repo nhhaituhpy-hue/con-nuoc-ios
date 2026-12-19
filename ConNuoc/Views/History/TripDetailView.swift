@@ -13,6 +13,7 @@ struct TripDetailView: View {
     let locations: [FishingLocation]
     let weatherService: MarineWeatherService
     let locationManager: LocationManager
+    let syncService: DeviceSyncService
 
     @State private var showEditSheet: Bool = false
     @State private var showDeleteConfirm: Bool = false
@@ -54,8 +55,8 @@ struct TripDetailView: View {
                                             selectedLightboxPhoto = photo
                                         } label: {
                                             ZStack(alignment: .bottomLeading) {
-                                                if let img = PhotoStorageService.shared.loadFullImage(named: photo.imageFileName)
-                                                    ?? PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
+                                                if let img = PhotoStorageService.shared.loadFullImage(for: photo)
+                                                    ?? PhotoStorageService.shared.loadThumbnail(for: photo) {
                                                     Image(uiImage: img)
                                                         .resizable()
                                                         .scaledToFill()
@@ -263,6 +264,7 @@ struct TripDetailView: View {
                     locations: locations,
                     weatherService: weatherService,
                     locationManager: locationManager,
+                    syncService: syncService,
                     editingTrip: trip
                 )
             }
@@ -327,12 +329,16 @@ struct TripDetailView: View {
         )
         modelContext.insert(spot)
         trip.spot = spot
+        trip.updatedAt = Date()
         try? modelContext.save()
+        syncService.notifyLocalDataChanged()
         withAnimation { savedSpotBanner = true }
     }
 
     private func deleteTrip() {
-        for photo in trip.photos {
+        let deletedTripID = trip.id
+        let deletedPhotoIDs = trip.photoList.map(\.id)
+        for photo in trip.photoList {
             PhotoStorageService.shared.deletePhotoFiles(
                 imageFileName: photo.imageFileName,
                 thumbnailFileName: photo.thumbnailFileName
@@ -340,6 +346,7 @@ struct TripDetailView: View {
         }
         modelContext.delete(trip)
         try? modelContext.save()
+        syncService.recordDeletedTrip(id: deletedTripID, photoIDs: deletedPhotoIDs)
         dismiss()
     }
 }
@@ -355,8 +362,8 @@ struct CatchPhotoLightboxView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            if let img = PhotoStorageService.shared.loadFullImage(named: photo.imageFileName)
-                ?? PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
+            if let img = PhotoStorageService.shared.loadFullImage(for: photo)
+                ?? PhotoStorageService.shared.loadThumbnail(for: photo) {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFit()

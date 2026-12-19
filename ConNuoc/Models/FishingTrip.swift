@@ -13,30 +13,31 @@ enum WaterClarity: String, CaseIterable, Identifiable, Codable {
 
 @Model
 final class FishingTrip {
-    var id: UUID
-    var title: String
-    var startDate: Date
-    var endDate: Date
-    var locationName: String
-    var spotName: String
-    var latitude: Double
-    var longitude: Double
-    var notes: String
-    var baitUsed: String
-    var speciesRaw: String
-    var catchCount: Int
-    var totalWeightKg: Double
-    var rating: Int
-    var waterClarityRaw: String
-    var lunarDateSnapshot: String
-    var tideCategorySnapshot: String
-    var createdAt: Date
+    var id: UUID = UUID()
+    var title: String = ""
+    var startDate: Date = Date()
+    var endDate: Date = Date()
+    var locationName: String = "Vũng Rô"
+    var spotName: String = ""
+    var latitude: Double = 12.8685
+    var longitude: Double = 109.4152
+    var notes: String = ""
+    var baitUsed: String = ""
+    var speciesRaw: String = ""
+    var catchCount: Int = 0
+    var totalWeightKg: Double = 0
+    var rating: Int = 4
+    var waterClarityRaw: String = WaterClarity.crystal.rawValue
+    var lunarDateSnapshot: String = ""
+    var tideCategorySnapshot: String = ""
+    var createdAt: Date = Date()
+    var updatedAt: Date = Date()
 
-    var location: FishingLocation?
-    var spot: FishingSpot?
+    var location: FishingLocation? = nil
+    var spot: FishingSpot? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \CatchPhoto.trip)
-    var photos: [CatchPhoto] = []
+    var photos: [CatchPhoto]? = []
 
     init(
         id: UUID = UUID(),
@@ -58,7 +59,8 @@ final class FishingTrip {
         tideCategorySnapshot: String = "",
         location: FishingLocation? = nil,
         spot: FishingSpot? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
     ) {
         self.id = id
         self.title = title
@@ -80,6 +82,11 @@ final class FishingTrip {
         self.location = location
         self.spot = spot
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    var photoList: [CatchPhoto] {
+        photos ?? []
     }
 
     var coordinate: CLLocationCoordinate2D {
@@ -104,7 +111,7 @@ final class FishingTrip {
     }
 
     var sortedPhotos: [CatchPhoto] {
-        photos.sorted { $0.capturedAt < $1.capturedAt }
+        (photos ?? []).sorted { $0.capturedAt < $1.capturedAt }
     }
 
     var durationText: String {

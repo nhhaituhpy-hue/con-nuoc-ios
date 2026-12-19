@@ -37,20 +37,21 @@ enum SpotTerrainType: String, CaseIterable, Identifiable, Codable {
 
 @Model
 final class FishingSpot {
-    var id: UUID
-    var name: String
-    var latitude: Double
-    var longitude: Double
-    var terrainRaw: String
-    var depthNote: String
-    var notes: String
-    var isFavorite: Bool
-    var createdAt: Date
+    var id: UUID = UUID()
+    var name: String = ""
+    var latitude: Double = 12.8685
+    var longitude: Double = 109.4152
+    var terrainRaw: String = SpotTerrainType.fishCage.rawValue
+    var depthNote: String = ""
+    var notes: String = ""
+    var isFavorite: Bool = false
+    var createdAt: Date = Date()
+    var updatedAt: Date = Date()
 
-    var location: FishingLocation?
+    var location: FishingLocation? = nil
 
     @Relationship(deleteRule: .nullify, inverse: \FishingTrip.spot)
-    var trips: [FishingTrip] = []
+    var trips: [FishingTrip]? = []
 
     init(
         id: UUID = UUID(),
@@ -62,7 +63,8 @@ final class FishingSpot {
         notes: String = "",
         isFavorite: Bool = false,
         location: FishingLocation? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
     ) {
         self.id = id
         self.name = name
@@ -74,6 +76,11 @@ final class FishingSpot {
         self.isFavorite = isFavorite
         self.location = location
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    var tripList: [FishingTrip] {
+        trips ?? []
     }
 
     var terrain: SpotTerrainType {

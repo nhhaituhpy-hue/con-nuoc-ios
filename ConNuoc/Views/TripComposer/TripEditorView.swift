@@ -27,6 +27,7 @@ struct TripEditorView: View {
     let locations: [FishingLocation]
     let weatherService: MarineWeatherService
     let locationManager: LocationManager
+    let syncService: DeviceSyncService
 
     let editingTrip: FishingTrip?
     let initialDate: Date
@@ -73,6 +74,7 @@ struct TripEditorView: View {
         locations: [FishingLocation],
         weatherService: MarineWeatherService,
         locationManager: LocationManager,
+        syncService: DeviceSyncService,
         editingTrip: FishingTrip? = nil,
         initialDate: Date = Date(),
         initialLocation: FishingLocation? = nil,
@@ -81,6 +83,7 @@ struct TripEditorView: View {
         self.locations = locations
         self.weatherService = weatherService
         self.locationManager = locationManager
+        self.syncService = syncService
         self.editingTrip = editingTrip
         self.initialDate = initialDate
         self.initialLocation = initialLocation
@@ -146,7 +149,7 @@ struct TripEditorView: View {
     }
 
     private var availableSpots: [FishingSpot] {
-        activeLocation?.spots.sorted { $0.name < $1.name } ?? []
+        activeLocation?.spotList.sorted { $0.name < $1.name } ?? []
     }
 
     private var plannedLunarDate: LunarDate {
@@ -525,7 +528,7 @@ struct TripEditorView: View {
                     HStack(spacing: 10) {
                         ForEach(existingPhotos) { photo in
                             ZStack(alignment: .topTrailing) {
-                                if let img = PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
+                                if let img = PhotoStorageService.shared.loadThumbnail(for: photo) {
                                     Image(uiImage: img)
                                         .resizable()
                                         .scaledToFill()
@@ -831,13 +834,15 @@ struct TripEditorView: View {
             trip.tideCategorySnapshot = tideText
             trip.location = chosenLocation
             trip.spot = linkedSpot
+            trip.updatedAt = Date()
 
             for removed in removedExistingPhotos {
                 PhotoStorageService.shared.deletePhotoFiles(
                     imageFileName: removed.imageFileName,
                     thumbnailFileName: removed.thumbnailFileName
                 )
-                trip.photos.removeAll { $0.id == removed.id }
+                syncService.recordDeletedPhoto(id: removed.id)
+                trip.photos?.removeAll { $0.id == removed.id }
                 modelContext.delete(removed)
             }
         } else {
@@ -864,9 +869,9 @@ struct TripEditorView: View {
             modelContext.insert(trip)
         }
 
-        // Persist newly captured / chosen catch photos locally on device
+        // Persist newly captured / chosen catch photos locally AND in SwiftData external storage for sync
         for pending in pendingPhotos {
-            if let saved = PhotoStorageService.shared.saveCatchImage(pending.image) {
+            if let saved = PhotoStorageService.shared.saveCatchImageWithData(pending.image) {
                 let catchPhoto = CatchPhoto(
                     imageFileName: saved.imageFileName,
                     thumbnailFileName: saved.thumbnailFileName,
@@ -874,14 +879,22 @@ struct TripEditorView: View {
                     species: speciesArray.first ?? "",
                     weightKg: 0,
                     capturedAt: startDate,
+                    imageData: saved.fullData,
+                    thumbnailData: saved.thumbData,
                     trip: trip
                 )
                 modelContext.insert(catchPhoto)
-                trip.photos.append(catchPhoto)
+                if trip.photos == nil {
+                    trip.photos = [catchPhoto]
+                } else {
+                    trip.photos?.append(catchPhoto)
+                }
             }
         }
 
+        trip.updatedAt = Date()
         try? modelContext.save()
+        syncService.notifyLocalDataChanged()
         dismiss()
     }
 }

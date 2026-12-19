@@ -23,6 +23,7 @@
 		7B87D87A73078EF8D7360F7B /* FishingSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019B1E808A10FCB7C9A4EB15 /* FishingSpot.swift */; };
 		3DBB56A0998BD8F3DFA62577 /* FishingTrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 967BE2451A251C98944310E4 /* FishingTrip.swift */; };
 		7BE3022B68DC53E9A03E0E0F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58CCDE7776A91B190A9D8BB /* LocationManager.swift */; };
+		D1E2F3A4B5C60718293A4B5C /* DeviceSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* DeviceSyncService.swift */; };
 		B450CB1C2069A14261B7AA38 /* MarineWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */; };
 		2E0D97ACCA2F79142C74BD24 /* PhotoStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */; };
 		06B4AD7DC87634A8EC186C9E /* SampleDataSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A38FF8339627A5B7C0A3A00 /* SampleDataSeeder.swift */; };
@@ -49,6 +50,7 @@
 		6E8DA60E00927AB203E4EF65 /* ConNuoc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ConNuoc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1BE0E512F0DADBD54C3042FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		30FE55748BFCC77C46B41CB5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E1F2A3B4C5D60718293A4B5D /* ConNuoc.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ConNuoc.entitlements; sourceTree = "<group>"; };
 		A7C330D606FF09E443AC6E05 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		33CB89089B70758B5A44EA28 /* ConNuocApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConNuocApp.swift; sourceTree = "<group>"; };
 		C4683961403493D12DCE4861 /* AnimatedIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedIcons.swift; sourceTree = "<group>"; };
@@ -66,6 +68,7 @@
 		019B1E808A10FCB7C9A4EB15 /* FishingSpot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingSpot.swift; sourceTree = "<group>"; };
 		967BE2451A251C98944310E4 /* FishingTrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishingTrip.swift; sourceTree = "<group>"; };
 		A58CCDE7776A91B190A9D8BB /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C /* DeviceSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSyncService.swift; sourceTree = "<group>"; };
 		2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarineWeatherService.swift; sourceTree = "<group>"; };
 		37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStorageService.swift; sourceTree = "<group>"; };
 		2A38FF8339627A5B7C0A3A00 /* SampleDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleDataSeeder.swift; sourceTree = "<group>"; };
@@ -122,6 +125,7 @@
 				C1A59E55D16A475707AD1C01 /* Views */,
 				1BE0E512F0DADBD54C3042FC /* Assets.xcassets */,
 				33CB89089B70758B5A44EA28 /* ConNuocApp.swift */,
+				E1F2A3B4C5D60718293A4B5D /* ConNuoc.entitlements */,
 				30FE55748BFCC77C46B41CB5 /* Info.plist */,
 				A7C330D606FF09E443AC6E05 /* PrivacyInfo.xcprivacy */,
 			);
@@ -159,6 +163,7 @@
 		D919131C1252D500963BE5ED /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				A1B2C3D4E5F60718293A4B5C /* DeviceSyncService.swift */,
 				A58CCDE7776A91B190A9D8BB /* LocationManager.swift */,
 				2F9640B7CFCC8788F632F35D /* MarineWeatherService.swift */,
 				37FD26242891261D09BEA0C6 /* PhotoStorageService.swift */,
@@ -315,6 +320,7 @@
 				3ECA00438D4C87F33F4B4842 /* FishingLocation.swift in Sources */,
 				7B87D87A73078EF8D7360F7B /* FishingSpot.swift in Sources */,
 				3DBB56A0998BD8F3DFA62577 /* FishingTrip.swift in Sources */,
+				D1E2F3A4B5C60718293A4B5C /* DeviceSyncService.swift in Sources */,
 				7BE3022B68DC53E9A03E0E0F /* LocationManager.swift in Sources */,
 				B450CB1C2069A14261B7AA38 /* MarineWeatherService.swift in Sources */,
 				2E0D97ACCA2F79142C74BD24 /* PhotoStorageService.swift in Sources */,
@@ -382,8 +388,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConNuoc/ConNuoc.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -393,7 +400,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -408,8 +415,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConNuoc/ConNuoc.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -419,7 +427,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cauca.connuoc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

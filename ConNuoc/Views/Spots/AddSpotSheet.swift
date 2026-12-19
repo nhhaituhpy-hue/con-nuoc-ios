@@ -10,6 +10,7 @@ struct AddSpotSheet: View {
     let locations: [FishingLocation]
     let defaultLocation: FishingLocation?
     let locationManager: LocationManager
+    let syncService: DeviceSyncService
 
     @State private var name: String = ""
     @State private var selectedLocationID: UUID?
@@ -20,10 +21,11 @@ struct AddSpotSheet: View {
     @State private var coordinate: CLLocationCoordinate2D
     @State private var showCoordinatePicker: Bool = false
 
-    init(locations: [FishingLocation], defaultLocation: FishingLocation?, locationManager: LocationManager) {
+    init(locations: [FishingLocation], defaultLocation: FishingLocation?, locationManager: LocationManager, syncService: DeviceSyncService) {
         self.locations = locations
         self.defaultLocation = defaultLocation
         self.locationManager = locationManager
+        self.syncService = syncService
         let initial = defaultLocation?.coordinate ?? CLLocationCoordinate2D(latitude: 12.8685, longitude: 109.4152)
         _coordinate = State(initialValue: initial)
         _selectedLocationID = State(initialValue: defaultLocation?.id ?? locations.first?.id)
@@ -132,6 +134,7 @@ struct AddSpotSheet: View {
         )
         modelContext.insert(spot)
         try? modelContext.save()
+        syncService.notifyLocalDataChanged()
         dismiss()
     }
 }
@@ -142,6 +145,7 @@ struct AddLocationSheet: View {
     @Environment(\.modelContext) private var modelContext
 
     let locationManager: LocationManager
+    let syncService: DeviceSyncService
     var onCreated: (FishingLocation) -> Void
 
     @State private var name: String = ""
@@ -192,6 +196,7 @@ struct AddLocationSheet: View {
                         )
                         modelContext.insert(loc)
                         try? modelContext.save()
+                        syncService.notifyLocalDataChanged()
                         onCreated(loc)
                         dismiss()
                     }

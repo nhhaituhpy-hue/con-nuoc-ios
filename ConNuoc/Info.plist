@@ -24,8 +24,15 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_fishing-sync._tcp</string>
+		<string>_fishing-sync._udp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Fishing sử dụng Camera để bạn chụp ảnh thành quả câu cá và lưu trực tiếp vào nhật ký chuyến đi trên thiết bị của bạn.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Fishing sử dụng mạng nội bộ để tự động đồng bộ nhật ký chuyến câu, tọa độ điểm câu và ảnh thành quả giữa iPhone và iPad của bạn.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Fishing sử dụng vị trí hiện tại để giúp bạn ghim chính xác tọa độ GPS điểm câu cá (ví dụ Vũng Rô, Đầm Môn) vào nhật ký cá nhân.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -35,6 +42,10 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

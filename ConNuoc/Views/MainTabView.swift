@@ -6,6 +6,7 @@ import SwiftData
 /// with zero view teardown or map tile reload lag.
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
 
     @Query(sort: [SortDescriptor(\FishingLocation.sortOrder), SortDescriptor(\FishingLocation.createdAt)])
     private var locations: [FishingLocation]
@@ -21,10 +22,16 @@ struct MainTabView: View {
     @State private var selectedLocation: FishingLocation? = nil
     @State private var weatherService = MarineWeatherService()
     @State private var locationManager = LocationManager()
+    @State private var syncService: DeviceSyncService
 
     @State private var tripComposerContext: TripComposerContext? = nil
     @State private var inspectedTrip: FishingTrip? = nil
     @State private var showAddLocationSheet: Bool = false
+    @State private var showSyncInfoSheet: Bool = false
+
+    init(isICloudSyncActive: Bool = false) {
+        _syncService = State(initialValue: DeviceSyncService(isICloudSyncActive: isICloudSyncActive))
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -38,6 +45,7 @@ struct MainTabView: View {
                         trips: trips,
                         spots: spots,
                         weatherService: weatherService,
+                        syncService: syncService,
                         onCreateTripForDate: { date in
                             tripComposerContext = TripComposerContext(date: date, spot: nil)
                         },
@@ -84,6 +92,7 @@ struct MainTabView: View {
                         spots: spots,
                         trips: trips,
                         locationManager: locationManager,
+                        syncService: syncService,
                         onCreateTripAtSpot: { spot in
                             tripComposerContext = TripComposerContext(date: Date(), spot: spot)
                         },
@@ -100,11 +109,15 @@ struct MainTabView: View {
                     TripHistoryView(
                         locations: locations,
                         trips: trips,
+                        syncService: syncService,
                         onSelectTrip: { trip in
                             inspectedTrip = trip
                         },
                         onCreateTrip: {
                             tripComposerContext = TripComposerContext(date: Date(), spot: nil)
+                        },
+                        onOpenSyncSheet: {
+                            showSyncInfoSheet = true
                         }
                     )
                     .opacity(selectedTab == .history ? 1 : 0)
@@ -124,10 +137,22 @@ struct MainTabView: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
         .onAppear {
             SampleDataSeeder.seedDefaultLocationsIfNeeded(context: modelContext)
+            syncService.attach(modelContext: modelContext)
             if selectedLocation == nil {
                 selectedLocation = locations.first
             }
             prefetchWeatherForActiveLocation()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                SampleDataSeeder.deduplicateLocationsAndSpotsIfNeeded(context: modelContext)
+                syncService.startPeerSyncIfNeeded()
+            case .background:
+                syncService.pausePeerSyncForBackground()
+            default:
+                break
+            }
         }
         .onChange(of: locations.count) { _, _ in
             if selectedLocation == nil {
@@ -143,6 +168,7 @@ struct MainTabView: View {
                 locations: locations,
                 weatherService: weatherService,
                 locationManager: locationManager,
+                syncService: syncService,
                 editingTrip: nil,
                 initialDate: ctx.date,
                 initialLocation: selectedLocation ?? locations.first,
@@ -155,15 +181,22 @@ struct MainTabView: View {
                 trip: trip,
                 locations: locations,
                 weatherService: weatherService,
-                locationManager: locationManager
+                locationManager: locationManager,
+                syncService: syncService
             )
             .presentationCornerRadius(32)
         }
         .sheet(isPresented: $showAddLocationSheet) {
-            AddLocationSheet(locationManager: locationManager) { created in
+            AddLocationSheet(locationManager: locationManager, syncService: syncService) { created in
                 selectedLocation = created
             }
             .presentationCornerRadius(30)
+        }
+        .sheet(isPresented: $showSyncInfoSheet) {
+            AppInfoSheet(weatherService: weatherService, syncService: syncService)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(32)
         }
     }
 

@@ -246,7 +246,7 @@ struct CalendarMonthGrid: View {
                         Circle()
                             .fill(scheme == .dark ? Color.white : AppTheme.obsidian)
                             .frame(width: 40, height: 40)
-                    } else if let photo = firstPhoto, let uiImage = PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
+                    } else if let photo = firstPhoto, let uiImage = PhotoStorageService.shared.loadThumbnail(for: photo) {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()

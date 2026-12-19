@@ -4,29 +4,30 @@ import CoreLocation
 
 @Model
 final class FishingLocation {
-    var id: UUID
-    var name: String
-    var province: String
-    var summary: String
-    var latitude: Double
-    var longitude: Double
+    var id: UUID = UUID()
+    var name: String = ""
+    var province: String = ""
+    var summary: String = ""
+    var latitude: Double = 12.8685
+    var longitude: Double = 109.4152
     /// Offshore sea coordinate used for Open-Meteo Marine grid queries so coastal bays never return null wave data.
-    var marineLatitude: Double
-    var marineLongitude: Double
+    var marineLatitude: Double = 12.8550
+    var marineLongitude: Double = 109.4550
     /// Tide phase offset in minutes relative to Phú Yên - Khánh Hòa baseline (Vũng Rô = 0).
-    var tidePhaseOffsetMinutes: Int
+    var tidePhaseOffsetMinutes: Int = 0
     /// Typical maximum spring tide amplitude (meters) for this bay.
-    var tideAmplitudeScale: Double
-    var targetSpeciesRaw: String
-    var isDefault: Bool
-    var sortOrder: Int
-    var createdAt: Date
+    var tideAmplitudeScale: Double = 1.0
+    var targetSpeciesRaw: String = ""
+    var isDefault: Bool = false
+    var sortOrder: Int = 0
+    var createdAt: Date = Date()
+    var updatedAt: Date = Date()
 
     @Relationship(deleteRule: .cascade, inverse: \FishingSpot.location)
-    var spots: [FishingSpot] = []
+    var spots: [FishingSpot]? = []
 
     @Relationship(deleteRule: .nullify, inverse: \FishingTrip.location)
-    var trips: [FishingTrip] = []
+    var trips: [FishingTrip]? = []
 
     init(
         id: UUID = UUID(),
@@ -42,7 +43,8 @@ final class FishingLocation {
         targetSpecies: [String] = [],
         isDefault: Bool = false,
         sortOrder: Int = 0,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
     ) {
         self.id = id
         self.name = name
@@ -58,6 +60,15 @@ final class FishingLocation {
         self.isDefault = isDefault
         self.sortOrder = sortOrder
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    var spotList: [FishingSpot] {
+        spots ?? []
+    }
+
+    var tripList: [FishingTrip] {
+        trips ?? []
     }
 
     var coordinate: CLLocationCoordinate2D {

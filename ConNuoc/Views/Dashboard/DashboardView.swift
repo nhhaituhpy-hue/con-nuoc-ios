@@ -12,6 +12,7 @@ struct DashboardView: View {
     let trips: [FishingTrip]
     let spots: [FishingSpot]
     let weatherService: MarineWeatherService
+    let syncService: DeviceSyncService
 
     var onCreateTripForDate: (Date) -> Void
     var onSelectTrip: (FishingTrip) -> Void
@@ -60,7 +61,7 @@ struct DashboardView: View {
     }
 
     private var totalPhotoCount: Int {
-        trips.reduce(0) { $0 + $1.photos.count }
+        trips.reduce(0) { $0 + $1.photoList.count }
     }
 
     private var todayHeaderSubtitle: String {
@@ -108,14 +109,24 @@ struct DashboardView: View {
                             Button {
                                 showInfoSheet = true
                             } label: {
-                                Image(systemName: "info.circle")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                                    .frame(width: 38, height: 38)
-                                    .scrollHeaderCircle()
+                                ZStack(alignment: .topTrailing) {
+                                    Image(systemName: "info.circle")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                        .frame(width: 38, height: 38)
+                                        .scrollHeaderCircle()
+
+                                    if syncService.isICloudSyncActive || !syncService.connectedPeerNames.isEmpty {
+                                        Circle()
+                                            .fill(AppTheme.primeGreenDeep)
+                                            .frame(width: 8, height: 8)
+                                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.2))
+                                            .offset(x: -3, y: 3)
+                                    }
+                                }
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Thông tin & Quyền riêng tư")
+                            .accessibilityLabel("Đồng bộ & Thông tin")
                         }
                     }
 
@@ -241,7 +252,7 @@ struct DashboardView: View {
             .presentationCornerRadius(32)
         }
         .sheet(isPresented: $showInfoSheet) {
-            AppInfoSheet(weatherService: weatherService)
+            AppInfoSheet(weatherService: weatherService, syncService: syncService)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(32)

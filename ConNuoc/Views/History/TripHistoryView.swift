@@ -8,9 +8,11 @@ struct TripHistoryView: View {
 
     let locations: [FishingLocation]
     let trips: [FishingTrip]
+    let syncService: DeviceSyncService
 
     var onSelectTrip: (FishingTrip) -> Void
     var onCreateTrip: () -> Void
+    var onOpenSyncSheet: () -> Void
 
     @State private var selectedSegment: HistorySegment = .trips
     @State private var selectedLocationFilter: String = "Tất cả"
@@ -75,14 +77,50 @@ struct TripHistoryView: View {
                     }
                     Spacer()
 
-                    Button(action: onCreateTrip) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(AppTheme.primaryInk(for: scheme))
-                            .frame(width: 44, height: 44)
-                            .scrollHeaderCircle()
+                    HStack(spacing: 8) {
+                        Button(action: onOpenSyncSheet) {
+                            let isConnected = syncService.isICloudSyncActive || !syncService.connectedPeerNames.isEmpty
+                            let symbolName = syncService.isICloudSyncActive
+                                ? "icloud.and.arrow.up.fill"
+                                : (!syncService.connectedPeerNames.isEmpty ? "arrow.triangle.2.circlepath.circle.fill" : "arrow.triangle.2.circlepath")
+                            ZStack(alignment: .topTrailing) {
+                                Group {
+                                    if #available(iOS 18.0, *) {
+                                        Image(systemName: symbolName)
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(isConnected ? AppTheme.primeGreenDeep : AppTheme.primaryInk(for: scheme))
+                                            .symbolEffect(.rotate.byLayer, options: .repeat(.continuous), isActive: syncService.isSyncing)
+                                    } else {
+                                        Image(systemName: symbolName)
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(isConnected ? AppTheme.primeGreenDeep : AppTheme.primaryInk(for: scheme))
+                                            .symbolEffect(.pulse, isActive: syncService.isSyncing)
+                                    }
+                                }
+                                .frame(width: 44, height: 44)
+                                .scrollHeaderCircle()
+
+                                if isConnected {
+                                    Circle()
+                                        .fill(AppTheme.primeGreenDeep)
+                                        .frame(width: 9, height: 9)
+                                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
+                                        .offset(x: -4, y: 4)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Đồng bộ iPhone và iPad")
+
+                        Button(action: onCreateTrip) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(AppTheme.primaryInk(for: scheme))
+                                .frame(width: 44, height: 44)
+                                .scrollHeaderCircle()
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 .padding(.top, 4)
 
@@ -230,7 +268,7 @@ struct TripHistoryView: View {
                         lightboxPhoto = photo
                     } label: {
                         ZStack(alignment: .bottomLeading) {
-                            if let img = PhotoStorageService.shared.loadThumbnail(named: photo.thumbnailFileName) {
+                            if let img = PhotoStorageService.shared.loadThumbnail(for: photo) {
                                 Image(uiImage: img)
                                     .resizable()
                                     .scaledToFill()
